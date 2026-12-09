@@ -1,0 +1,409 @@
+/* ==========================================================================
+   tokens.css · AI-First Product Design Academy
+   Mapeo 1:1 con las colecciones de variables de Figma ("Curso IA"):
+     1. Primitivos   → paleta cruda, espacio, radio, movimiento y opacidad.
+     2. Semánticos   → modos Claro (por defecto) y Oscuro ([data-theme="dark"]).
+     3. Responsive   → modos Mobile (por defecto) y Desktop (≥ 1024 px).
+   Más los estilos de texto, elevación y layout definidos como estilos en Figma.
+   Regla: Figma `grupo/token` → CSS `--grupo-token`.
+   Los componentes SOLO consumen tokens semánticos, responsive y de estilo.
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. PRIMITIVOS · COLOR
+     ------------------------------------------------------------------------ */
+  --color-white: #ffffff;
+  --color-white-alpha-15: #ffffff26;
+
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
+
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-950: #1e1b4b;
+
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-emerald-900: #064e3b;
+  --color-emerald-950: #022c22;
+
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-amber-800: #92400e;
+  --color-amber-900: #78350f;
+  --color-amber-950: #451a03;
+
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-200: #fecaca;
+  --color-red-300: #fca5a5;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+  --color-red-800: #991b1b;
+  --color-red-950: #450a0a;
+
+  --color-purple-50: #faf5ff;
+  --color-purple-200: #e9d5ff;
+  --color-purple-300: #d8b4fe;
+  --color-purple-700: #7e22ce;
+  --color-purple-800: #6b21a8;
+  --color-purple-950: #3b0764;
+
+  /* ------------------------------------------------------------------------
+     1. PRIMITIVOS · ESPACIO, RADIO, MOVIMIENTO Y OPACIDAD
+     ------------------------------------------------------------------------ */
+  --space-0-5: 2px;   /* excepción documentada: padding vertical del Contador */
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-2-5: 10px;
+  --space-3: 12px;
+  --space-3-5: 14px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-14: 56px;
+
+  --radius-sm: 4px;   /* excepción documentada: radio del Contador */
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-full: 999px;
+
+  --motion-duration-fast: 200ms;
+  --motion-duration-base: 300ms;
+  --motion-ease: ease-out;
+
+  --opacity-overlay: 0.5;
+  --opacity-muted: 0.7;
+  --opacity-subtle: 0.3;
+  --opacity-faint: 0.15;
+
+  /* ------------------------------------------------------------------------
+     2. SEMÁNTICOS · MODO CLARO (por defecto)
+     ------------------------------------------------------------------------ */
+  color-scheme: light;
+
+  /* bg */
+  --color-bg-canvas: var(--color-slate-50);
+  --color-bg-highlight: var(--color-brand-50);
+  --color-bg-inverse: var(--color-slate-900);
+  --color-bg-inverse-hover: var(--color-slate-700);
+  --color-bg-inverse-raised: var(--color-slate-800);
+  --color-bg-overlay: var(--color-slate-900);
+  --color-bg-surface: var(--color-white);
+  --color-bg-surface-hover: var(--color-slate-50);
+  --color-bg-track: var(--color-slate-100);
+
+  /* text */
+  --color-text-brand: var(--color-brand-700);
+  --color-text-brand-inverse: var(--color-brand-200);
+  --color-text-danger: var(--color-red-700);
+  --color-text-danger-strong: var(--color-red-950);
+  --color-text-link: var(--color-brand-700);
+  --color-text-link-hover: var(--color-brand-700);
+  --color-text-neutral-strong: var(--color-slate-800);
+  --color-text-on-inverse: var(--color-white);
+  --color-text-on-inverse-secondary: var(--color-slate-300);
+  --color-text-on-inverse-tertiary: var(--color-slate-400);
+  --color-text-primary: var(--color-slate-900);
+  --color-text-rating: var(--color-amber-400);
+  --color-text-secondary: var(--color-slate-600);
+  --color-text-success: var(--color-emerald-700);
+  --color-text-success-deep: var(--color-emerald-800);
+  --color-text-success-inverse: var(--color-emerald-300);
+  --color-text-success-strong: var(--color-emerald-700);
+  --color-text-success-strongest: var(--color-emerald-950);
+  --color-text-violet: var(--color-purple-700);
+  --color-text-warning: var(--color-amber-800);
+  --color-text-warning-strong: var(--color-amber-950);
+
+  /* border */
+  --color-border-brand: var(--color-brand-200);
+  --color-border-brand-strong: var(--color-brand-600);
+  --color-border-control: var(--color-slate-500);
+  --color-border-control-inverse: var(--color-slate-500);
+  --color-border-danger: var(--color-red-200);
+  --color-border-default: var(--color-slate-200);
+  --color-border-focus: var(--color-brand-600);
+  --color-border-hover: var(--color-slate-900);
+  --color-border-inverse: var(--color-slate-700);
+  --color-border-inverse-hover: var(--color-slate-400);
+  --color-border-strong: var(--color-slate-300);
+  --color-border-subtle: var(--color-slate-100);
+  --color-border-success: var(--color-emerald-200);
+  --color-border-violet: var(--color-purple-200);
+  --color-border-warning: var(--color-amber-200);
+
+  /* action */
+  --color-action-danger: var(--color-red-600);
+  --color-action-danger-hover: var(--color-red-800);
+  --color-action-neutral: var(--color-slate-900);
+  --color-action-neutral-hover: var(--color-slate-800);
+  --color-action-primary: var(--color-brand-600);
+  --color-action-primary-hover: var(--color-brand-700);
+  --color-action-success: var(--color-emerald-700);
+  --color-action-success-hover: var(--color-emerald-800);
+
+  /* accent */
+  --color-accent-brand-inverse: var(--color-brand-600);
+  --color-accent-brand-soft: var(--color-brand-50);
+  --color-accent-brand-subtle: var(--color-brand-50);
+  --color-accent-danger-subtle: var(--color-red-50);
+  --color-accent-neutral: var(--color-slate-200);
+  --color-accent-neutral-subtle: var(--color-slate-100);
+  --color-accent-on-inverse-subtle: var(--color-white-alpha-15);
+  --color-accent-success: var(--color-emerald-500);
+  --color-accent-success-inverse: var(--color-emerald-500);
+  --color-accent-success-soft: var(--color-emerald-50);
+  --color-accent-success-subtle: var(--color-emerald-100);
+  --color-accent-violet-subtle: var(--color-purple-50);
+  --color-accent-warning-subtle: var(--color-amber-50);
+
+  /* icon */
+  --color-icon-brand: var(--color-brand-600);
+  --color-icon-success: var(--color-emerald-400);
+
+  /* data (infografía de arquitectura) */
+  --color-data-step-1: var(--color-brand-600);
+  --color-data-step-2: var(--color-brand-500);
+  --color-data-step-3: var(--color-slate-900);
+  --color-data-step-4: var(--color-emerald-600);
+
+  /* ------------------------------------------------------------------------
+     3. RESPONSIVE · MODO MOBILE (por defecto, < 1024 px)
+     ------------------------------------------------------------------------ */
+  --type-size-display: 30px;
+  --type-size-h1: 24px;
+  --type-size-h2: 20px;
+  --type-size-h3: 16px;
+  --type-size-body-lg: 14px;
+  --type-size-body-md: 14px;
+  --type-size-label-sm: 12px;
+
+  --layout-content-max: 1088px; /* en mobile se resuelve como 100% − 2 × page-margin */
+  --layout-columns: 4;
+  --layout-gutter: 16px;
+  --layout-page-margin: 16px;
+  --layout-section-padding-y: 32px;
+  --layout-hero-padding-y: 40px;
+  --layout-card-padding: 24px;
+  --layout-card-padding-compact: 24px;
+  --layout-card-padding-sm: 20px;
+
+  /* ------------------------------------------------------------------------
+     ESTILOS DE TEXTO (Figma · Text styles)
+     ------------------------------------------------------------------------ */
+  --font-family-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-family-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+
+  /* Tamaños fijos (no varían por breakpoint) */
+  --type-size-h4: 16px;
+  --type-size-body-sm: 12px;
+  --type-size-label-md: 14px;
+  --type-size-label-xs: 11px;
+  --type-size-caption: 11px;
+  --type-size-mono-eyebrow: 10px;
+  --type-size-mono-eyebrow-sm: 11px;
+  --type-size-mono-badge: 11px;
+  --type-size-mono-label: 12px;
+  --type-size-code: 12px;
+  --type-size-score: 36px;
+  --type-size-score-sm: 24px;
+
+  --line-height-display: 1.12;
+  --line-height-h1: 1.2;
+  --line-height-h2: 1.3;
+  --line-height-h3: 1.35;
+  --line-height-body: 1.62;
+  --line-height-body-sm: 1.5;
+  --line-height-label: 1.2;
+  --line-height-label-loose: 1.3;
+  --line-height-mono: 1.4;
+  --line-height-code: 1.65;
+  --line-height-score: 1.1;
+
+  --letter-spacing-tight: -0.01em;
+  --letter-spacing-snug: -0.005em;
+  --letter-spacing-snugger: -0.0025em;
+  --letter-spacing-normal: 0;
+  --letter-spacing-wide: 0.05em;
+
+  /* ------------------------------------------------------------------------
+     ELEVACIÓN, FOCO Y BORDES
+     ------------------------------------------------------------------------ */
+  --shadow-color: rgb(0 0 0 / 0.05);
+  --shadow-color-strong: rgb(0 0 0 / 0.1);
+  --elevation-2xs: 0 1px 0 var(--shadow-color);
+  --elevation-xs: 0 1px 2px var(--shadow-color);
+  --elevation-sm: 0 1px 3px var(--shadow-color-strong), 0 1px 2px -1px var(--shadow-color-strong);
+  --elevation-lg: 0 10px 15px -3px var(--shadow-color-strong), 0 4px 6px -4px var(--shadow-color-strong);
+  --elevation-xl: 0 20px 25px -5px var(--shadow-color-strong), 0 8px 10px -6px var(--shadow-color-strong);
+
+  --border-width: 1px;
+  --focus-ring-width: 2px;
+  --focus-ring: 0 0 0 var(--focus-ring-width) var(--color-bg-canvas),
+                0 0 0 calc(var(--focus-ring-width) * 2) var(--color-border-focus);
+
+  /* ------------------------------------------------------------------------
+     LAYOUT DE APLICACIÓN
+     ------------------------------------------------------------------------ */
+  --layout-header-height: 64px;
+  --layout-sidebar-width: 352px;
+  --layout-drawer-width: 320px;
+  --layout-reading-max: 896px;   /* columna de lección y módulo */
+  --layout-narrow-max: 960px;    /* Generador y Autoevaluación */
+  --layout-modal-sm: 448px;
+  --layout-modal-md: 672px;
+  --layout-textarea-min: 96px;
+  --layout-control-height: 40px;
+  --layout-touch-target: 44px;
+  --layout-icon-sm: 16px;
+  --layout-icon-md: 20px;
+  --layout-progress-height: 8px;
+  --layout-logo-size: 36px;
+  --layout-header-progress: 144px;
+  --layout-measure: 768px;
+  --layout-video-info-min: 288px;
+  --layout-modal-max-h: 88vh;
+
+  --z-header: 40;
+  --z-drawer: 45;
+  --z-overlay: 50;
+  --z-toast: 60;
+}
+
+/* --------------------------------------------------------------------------
+   2. SEMÁNTICOS · MODO OSCURO
+   bg/inverse y los tokens on-inverse son iguales en ambos modos (identidad).
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg-canvas: var(--color-slate-950);
+  --color-bg-highlight: var(--color-brand-950);
+  --color-bg-overlay: var(--color-slate-950);
+  --color-bg-surface: var(--color-slate-900);
+  --color-bg-surface-hover: var(--color-slate-800);
+  --color-bg-track: var(--color-slate-800);
+
+  --color-text-brand: var(--color-brand-300);
+  --color-text-danger: var(--color-red-300);
+  --color-text-danger-strong: var(--color-red-100);
+  --color-text-link: var(--color-brand-300);
+  --color-text-link-hover: var(--color-brand-300);
+  --color-text-neutral-strong: var(--color-slate-200);
+  --color-text-primary: var(--color-slate-50);
+  --color-text-secondary: var(--color-slate-400);
+  --color-text-success: var(--color-emerald-300);
+  --color-text-success-deep: var(--color-emerald-300);
+  --color-text-success-strong: var(--color-emerald-400);
+  --color-text-success-strongest: var(--color-emerald-100);
+  --color-text-violet: var(--color-purple-300);
+  --color-text-warning: var(--color-amber-300);
+  --color-text-warning-strong: var(--color-amber-100);
+
+  --color-border-brand: var(--color-brand-700);
+  --color-border-brand-strong: var(--color-brand-400);
+  --color-border-danger: var(--color-red-800);
+  --color-border-default: var(--color-slate-700);
+  --color-border-focus: var(--color-brand-400);
+  --color-border-hover: var(--color-slate-400);
+  --color-border-strong: var(--color-slate-600);
+  --color-border-subtle: var(--color-slate-800);
+  --color-border-success: var(--color-emerald-900);
+  --color-border-violet: var(--color-purple-800);
+  --color-border-warning: var(--color-amber-900);
+
+  --color-action-danger: var(--color-red-700);
+  --color-action-neutral: var(--color-slate-700);
+  --color-action-neutral-hover: var(--color-slate-600);
+
+  --color-accent-brand-soft: var(--color-brand-950);
+  --color-accent-brand-subtle: var(--color-brand-950);
+  --color-accent-danger-subtle: var(--color-red-950);
+  --color-accent-neutral: var(--color-slate-700);
+  --color-accent-neutral-subtle: var(--color-slate-800);
+  --color-accent-success-soft: var(--color-emerald-950);
+  --color-accent-success-subtle: var(--color-emerald-950);
+  --color-accent-violet-subtle: var(--color-purple-950);
+  --color-accent-warning-subtle: var(--color-amber-950);
+
+  --color-icon-brand: var(--color-brand-400);
+
+  --color-data-step-1: var(--color-brand-500);
+  --color-data-step-2: var(--color-brand-400);
+  --color-data-step-3: var(--color-slate-600);
+  --color-data-step-4: var(--color-emerald-500);
+
+  --shadow-color: rgb(0 0 0 / 0.3);
+  --shadow-color-strong: rgb(0 0 0 / 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   3. RESPONSIVE · MODO DESKTOP (≥ 1024 px, mismo punto que el sidebar fijo)
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  :root {
+    --type-size-display: 42px;
+    --type-size-h1: 30px;
+    --type-size-h2: 24px;
+    --type-size-h3: 18px;
+    --type-size-body-lg: 16px;
+
+    --layout-columns: 12;
+    --layout-gutter: 24px;
+    --layout-page-margin: 32px;
+    --layout-section-padding-y: 40px;
+    --layout-hero-padding-y: 56px;
+    --layout-card-padding: 32px;
+    --layout-card-padding-compact: 28px;
+    --layout-card-padding-sm: 24px;
+  }
+}
+
+/* Movimiento reducido: todas las duraciones a 0 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-fast: 0ms;
+    --motion-duration-base: 0ms;
+  }
+}

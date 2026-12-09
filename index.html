@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-First Product Design · Programa de Especialización Senior (2026)</title>
+  <meta name="description" content="Programa de Especialización Senior en AI-First Product Design: Diseñar CON IA y Diseñar PARA IA. 8 módulos, 28 lecciones, Kit IA, Generador de Prompts y Autoevaluación." />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+
+  <!-- Tema antes del primer pintado: preferencia guardada o la del sistema -->
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = window.localStorage.getItem('sg_aipd_theme'); } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+
+  <!-- Tipografías del sistema: Inter 400–800 y JetBrains Mono 400/700/800 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;700;800&display=swap" />
+
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <!-- =====================================================================
+       CABECERA (Desktop 64 px · Mobile 64 px con carril de pestañas)
+       ===================================================================== -->
+  <header class="app-header">
+    <div class="app-header__brand">
+      <button type="button" class="icon-btn app-header__menu" data-action="toggle-drawer"
+        aria-label="Abrir temario del curso" aria-controls="curriculum-sidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+      </button>
+      <a class="logo" href="#/inicio" aria-label="AI-First Product Design · Inicio">AI·PD</a>
+      <a class="app-header__title" href="#/inicio">
+        <span class="app-header__name">
+          <span class="t-label">AI-First Product Design</span>
+          <span class="badge badge--brand-soft app-header__track">SENIOR TRACK 2026</span>
+        </span>
+        <span class="t-caption c-secondary">Programa de Especialización Senior · Sergio González Valenzuela</span>
+      </a>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Vistas principales">
+      <a class="nav-tab" href="#/inicio" data-view="home">Inicio</a>
+      <a class="nav-tab" href="#/programas" data-view="curriculum">Programas <span class="nav-tab__extra">(8 Módulos)</span></a>
+      <a class="nav-tab" href="#/videoteca" data-view="videos">Videoteca</a>
+      <a class="nav-tab" href="#/kit-ia" data-view="kit-ia">Kit IA</a>
+      <a class="nav-tab" href="#/generador" data-view="prompt-studio">Generador de Prompts</a>
+      <a class="nav-tab" href="#/autoevaluacion" data-view="assessment">Autoevaluación</a>
+    </nav>
+
+    <div class="app-header__actions">
+      <div class="header-progress">
+        <div class="header-progress__row">
+          <span class="t-caption c-secondary">Progreso</span>
+          <span class="t-mono-label c-success" data-progress-text>0% (0/28)</span>
+        </div>
+        <div class="progress" role="progressbar" aria-label="Progreso global" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress-bar>
+          <div class="progress__bar"></div>
+        </div>
+      </div>
+      <button type="button" class="icon-btn icon-btn--danger-hover app-header__reset" data-action="open-reset"
+        aria-label="Reiniciar progreso del programa" title="Reiniciar progreso del programa">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+      </button>
+      <button type="button" class="icon-btn" data-action="toggle-theme" aria-label="Cambiar a modo oscuro" title="Cambiar tema">
+        <svg class="icon-theme icon-theme--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" /></svg>
+        <svg class="icon-theme icon-theme--sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="app-main" tabindex="-1">
+
+    <!-- ===================================================================
+         VISTA 1 · INICIO
+         =================================================================== -->
+    <section id="view-home" class="view" data-view-panel="home" aria-labelledby="home-title">
+      <div class="hero">
+        <div class="container hero__grid">
+          <div class="hero__intro stack stack--lg">
+            <div class="cluster">
+              <span class="badge badge--brand-inverse">PROGRAMA DE ESPECIALIZACIÓN SENIOR</span>
+              <span class="badge badge--success-inverse">100% EN ESPAÑOL</span>
+              <span class="t-mono-meta c-on-inverse-tertiary">Edición 2026</span>
+            </div>
+            <h1 id="home-title" class="t-display c-on-inverse">AI-First Product Design: De Context Engineering a Agentes Resolutivos, Figma MCP y Liderazgo</h1>
+            <p class="t-body-lg c-on-inverse-secondary hero__lead">
+              Domina las dos competencias que definen al Product Designer Senior moderno: <strong class="c-on-inverse">Diseñar CON IA</strong> (investigación auditable, Figma MCP, Design Tokens y prototipado en código) y <strong class="c-on-inverse">Diseñar PARA IA</strong> (agentes resolutivos de 1 toque, confianza calibrada, AI Evals y defensa financiera ante dirección).
+            </p>
+            <div class="cluster cluster--loose t-body-sm c-on-inverse-secondary">
+              <span class="t-label-sm c-rating">★ Nivel Senior / Staff</span>
+              <span class="t-mono-meta">8 Módulos · 28 Lecciones · 24 Videos</span>
+              <span>Instructor: <strong class="c-on-inverse">Sergio González Valenzuela</strong></span>
+            </div>
+            <div class="cluster hero__actions">
+              <button type="button" class="btn btn--primary" data-action="start-course">
+                <span data-cta="hero">Comenzar el programa ahora</span><span aria-hidden="true">→</span>
+              </button>
+              <a class="btn btn--secondary-inverse" href="#/videoteca">Explorar Videoteca (24)</a>
+              <a class="btn btn--ghost-inverse" href="#/autoevaluacion">Autoevaluación inicial</a>
+            </div>
+          </div>
+
+          <aside class="card card--sm hero__card stack" aria-label="Tu avance en el programa">
+            <div class="stack stack--sm hero__card-progress">
+              <div class="split split--inline">
+                <span class="t-label-sm">Tu avance en el programa</span>
+                <span class="t-mono-label c-success" data-progress-text>0% (0/28)</span>
+              </div>
+              <div class="progress" role="progressbar" aria-label="Avance en el programa" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress-bar>
+                <div class="progress__bar"></div>
+              </div>
+              <p class="t-caption c-secondary">Tu progreso, checklists y notas personales se guardan automáticamente.</p>
+            </div>
+            <button type="button" class="btn btn--outline btn--block" data-action="start-course">
+              <span data-cta="card">Entrar al Módulo 00</span><span aria-hidden="true">→</span>
+            </button>
+            <div class="stack stack--sm">
+              <h2 class="t-overline">Este programa incluye:</h2>
+              <ul class="check-list t-body-sm c-secondary">
+                <li><strong class="c-primary">8 páginas de módulo + 28 lecciones</strong> con infografía SVG propia cada una.</li>
+                <li><strong class="c-primary">Desglose operativo paso a paso</strong> (Entrada → Ejecución → Criterio de Calidad).</li>
+                <li><strong class="c-primary">Comportamiento del rol en acción</strong> con escenarios reales e intervenciones modelo.</li>
+                <li><strong class="c-primary">24 tutoriales en español</strong> curados y vinculados por módulo.</li>
+                <li><strong class="c-primary">Generador de Prompts Senior</strong> (7 entregables) + Rúbrica de 15 puntos.</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="container page stack stack--xl">
+        <!-- Resultados de aprendizaje -->
+        <section class="card stack" aria-labelledby="outcomes-title">
+          <header class="card__header">
+            <span class="t-eyebrow c-brand">RESULTADOS DE APRENDIZAJE</span>
+            <h2 id="outcomes-title" class="t-h2">Lo que dominarás al completar el programa</h2>
+          </header>
+          <ul class="grid grid--2">
+            <li class="outcome"><span class="outcome__check" aria-hidden="true">✓</span><p>Estructurar un entorno profesional con <strong>CLAUDE.md</strong>, Projects, Gems y <strong>NotebookLM</strong> sin degradación de contexto.</p></li>
+            <li class="outcome"><span class="outcome__check" aria-hidden="true">✓</span><p>Aplicar <strong>Context Engineering en 4 capas</strong> y distinguir cuándo usar IA frente a lógica determinista (Borde Afilado vs. Suave).</p></li>
+            <li class="outcome"><span class="outcome__check" aria-hidden="true">✓</span><p>Ejecutar investigación auditable <strong>Zero PII</strong> con Matriz de Veracidad, clustering en 2 pasadas y filtro previo con perfiles adversos.</p></li>
+            <li class="outcome"><span class="outcome__check" aria-hidden="true">✓</span><p>Diseñar <strong>Agentes Resolutivos de 1 toque</strong> más allá del chatbot genérico, con explicabilidad, control humano y hand-off con contexto.</p></li>
+            <li class="outcome"><span class="outcome__check" aria-hidden="true">✓</span><p>Conectar <strong>Figma MCP</strong>, Design Tokens en 3 niveles (JSON) y auditorías <strong>WCAG 2.2 AA</strong> para un handoff técnico sin fricción.</p></li>
+            <li class="outcome"><span class="outcome__check" aria-hidden="true">✓</span><p>Construir prototipos funcionales vía <strong>Vibecoding</strong>, validarlos con <strong>Think-Aloud + AI Evals</strong> y defender el ROI (30/50/70%) ante dirección.</p></li>
+          </ul>
+        </section>
+
+        <!-- Capstone opcional -->
+        <section class="card card--compact card--capstone stack" aria-labelledby="capstone-title">
+          <div class="split">
+            <div class="stack stack--sm">
+              <div class="cluster">
+                <span class="badge badge--brand-solid">CAPSTONE TRANSVERSAL · OPCIONAL</span>
+                <span class="badge badge--success-soft">DE PRINCIPIO A FIN</span>
+              </div>
+              <h2 id="capstone-title" class="t-h3">Caso Práctico Integrador (Opcional): Asistente Resolutivo de Facturación y Autoatención</h2>
+              <p class="t-body c-secondary">
+                Si prefieres aprender aplicando todo el programa sobre un mismo hilo conductor realista, utiliza este escenario transversal de principio a fin. Comienza estructurando el contexto del producto en <strong class="c-primary">M00</strong>, audita reclamos con la Matriz de Veracidad en <strong class="c-primary">M02</strong> y diseña una experiencia de 1 toque en <strong class="c-primary">M03</strong>. Cierra el ciclo construyendo un prototipo con AI Evals en <strong class="c-primary">M06</strong> y defendiendo su retorno financiero en 3 escenarios en <strong class="c-primary">M07</strong>.
+              </p>
+            </div>
+            <button type="button" class="btn btn--outline split__aside" data-action="toggle-capstone"
+              aria-expanded="false" aria-controls="capstone-roadmap-panel">
+              <span data-capstone-label>Ver ruta paso a paso</span>
+              <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9l-7 7-7-7" /></svg>
+            </button>
+          </div>
+          <div id="capstone-roadmap-panel" class="capstone-roadmap" hidden>
+            <a class="roadmap-step" href="#/programas/M00"><span class="t-mono-badge c-brand">M00 · BASE</span><span class="t-label-sm">CLAUDE.md</span><span class="t-caption c-secondary">Carpetas, KPIs de deflexión y reglas WCAG 2.2 AA.</span></a>
+            <a class="roadmap-step" href="#/programas/M02"><span class="t-mono-badge c-brand">M02 · RESEARCH</span><span class="t-label-sm">Matriz de Veracidad</span><span class="t-caption c-secondary">Cruza etiquetas CRM vs. relatos Zero PII en 2 pasadas.</span></a>
+            <a class="roadmap-step" href="#/programas/M03"><span class="t-mono-badge c-brand">M03 · DISEÑO IA</span><span class="t-label-sm">Rich Card de 1 Toque</span><span class="t-caption c-secondary">Explicación causal, confirmación y hand-off asistido.</span></a>
+            <a class="roadmap-step" href="#/programas/M06"><span class="t-mono-badge c-brand">M06 · VALIDACIÓN</span><span class="t-label-sm">Prototipo + AI Evals</span><span class="t-caption c-secondary">Vibecoding móvil, Think-Aloud y 10 casos de prueba.</span></a>
+            <a class="roadmap-step" href="#/programas/M07"><span class="t-mono-badge c-brand">M07 · NEGOCIO</span><span class="t-label-sm">ROI 30 / 50 / 70%</span><span class="t-caption c-secondary">Deploy en Vercel, MVP→MLP→FULL y defensa en 10 min.</span></a>
+          </div>
+        </section>
+
+        <!-- Temario interactivo -->
+        <section class="stack" aria-labelledby="syllabus-title">
+          <div class="split split--end">
+            <div class="stack stack--xs">
+              <span class="t-eyebrow c-brand">TEMARIO INTERACTIVO · RESUMEN POR MÓDULO</span>
+              <h2 id="syllabus-title" class="t-h2">Contenido del programa: qué encontrarás en cada módulo</h2>
+              <p class="t-body c-secondary">Haz clic en cualquier módulo para ver sus lecciones o ingresa directo a su página principal con infografía y guía operativa.</p>
+            </div>
+            <span class="t-mono-meta c-secondary split__aside">8 módulos · 28 lecciones · ~5h de estudio</span>
+          </div>
+          <div id="home-curriculum-accordion" class="stack stack--sm"></div>
+        </section>
+
+        <!-- Perfil y requisitos -->
+        <section class="grid grid--2">
+          <div class="card card--compact stack stack--sm">
+            <span class="t-eyebrow c-success">PERFIL OBJETIVO</span>
+            <h2 class="t-h3">¿Para quién es este programa?</h2>
+            <ul class="bullet-list t-body c-secondary">
+              <li><strong class="c-primary">UX Designers intermedios y avanzados</strong> que quieren respaldar sus decisiones con evidencia, negocio e IA.</li>
+              <li><strong class="c-primary">Product Designers Senior / Staff</strong> que diseñan flujos complejos o productos impulsados por IA.</li>
+              <li><strong class="c-primary">Design Systems Leads y Chapter Leads</strong> que buscan estandarizar prácticas IA-First responsables en sus equipos.</li>
+            </ul>
+          </div>
+          <div class="card card--compact stack stack--sm">
+            <span class="t-eyebrow c-brand">REQUISITOS Y STACK</span>
+            <h2 class="t-h3">Qué necesitas para aprovecharlo</h2>
+            <ul class="bullet-list t-body c-secondary">
+              <li>Experiencia previa diseñando flujos digitales en <strong class="c-primary">Figma</strong> (no es un curso básico de UI).</li>
+              <li>Acceso a un asistente IA moderno (<strong class="c-primary">Claude</strong> o <strong class="c-primary">Gemini</strong>) y cuenta en <strong class="c-primary">NotebookLM</strong>.</li>
+              <li>No necesitas saber programar desde cero: aprenderás a dirigir prototipos en código con criterio de diseño.</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VISTA 2 · PROGRAMAS (8 MÓDULOS · 28 LECCIONES)
+         =================================================================== -->
+    <section id="view-curriculum" class="view view--curriculum" data-view-panel="curriculum" hidden>
+      <div class="drawer-backdrop" data-action="close-drawer" hidden></div>
+
+      <aside id="curriculum-sidebar" class="sidebar" aria-label="Temario del curso">
+        <div class="sidebar__top stack stack--sm">
+          <div class="sidebar__head">
+            <span class="t-eyebrow c-brand">TEMARIO</span>
+            <button type="button" class="icon-btn sidebar__close" data-action="close-drawer" aria-label="Cerrar temario">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </div>
+          <label class="search">
+            <span class="visually-hidden">Buscar en el temario</span>
+            <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
+            <input id="module-search-input" type="search" data-input="module-search" placeholder="Buscar lección, MCP, PRD, Evals..." autocomplete="off" />
+          </label>
+          <div class="cluster cluster--tight" role="group" aria-label="Filtrar por área" id="tool-filter-bar"></div>
+          <div class="sidebar__mobile-progress stack stack--xs">
+            <div class="split split--inline">
+              <span class="t-caption c-secondary">Progreso</span>
+              <span class="t-mono-label c-success" data-progress-text>0% (0/28)</span>
+            </div>
+            <div class="progress" role="progressbar" aria-label="Progreso global" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress-bar>
+              <div class="progress__bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <nav id="sidebar-modules-list" class="sidebar__list" aria-label="Módulos y lecciones"></nav>
+
+        <div class="sidebar__footer">
+          <button type="button" class="btn-compact btn-compact--outline" data-action="export-md">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" /></svg>
+            <span>Exportar Bitácora (.md)</span>
+          </button>
+          <button type="button" class="btn-compact btn-compact--link-danger" data-action="open-reset">Reiniciar</button>
+        </div>
+      </aside>
+
+      <div id="lesson-main-content" class="curriculum-main stack stack--xl" tabindex="-1"></div>
+    </section>
+
+    <!-- ===================================================================
+         VISTA 3 · VIDEOTECA (24 TUTORIALES)
+         =================================================================== -->
+    <section id="view-videos" class="view" data-view-panel="videos" hidden aria-labelledby="videos-title">
+      <div class="container page stack stack--lg">
+        <div class="card stack">
+          <div class="split card__header">
+            <div class="stack stack--xs">
+              <span class="badge badge--success-soft badge--pill">CURADURÍA AUDIOVISUAL 100% EN ESPAÑOL · YOUTUBE</span>
+              <h1 id="videos-title" class="t-h1">Videoteca del Programa (24 Tutoriales en Español)</h1>
+              <p class="t-body c-secondary measure">
+                Tutoriales prácticos seleccionados 100% en español para dominar cada módulo: <strong>CLAUDE.md</strong>, <strong>Gemini Gems + NotebookLM</strong>, <strong>Figma MCP</strong>, <strong>Design Tokens</strong>, <strong>Vibecoding</strong> y despliegue en <strong>Vercel</strong>.
+              </p>
+            </div>
+            <span id="video-count-badge" class="badge badge--neutral-solid split__aside" aria-live="polite">Mostrando 24 de 24 videos</span>
+          </div>
+          <div id="video-filter-pills" class="cluster" role="group" aria-label="Filtrar por módulo"></div>
+        </div>
+        <div id="video-library-grid" class="grid grid--3"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VISTA 4 · KIT IA (HERRAMIENTAS + DICCIONARIO)
+         =================================================================== -->
+    <section id="view-kit-ia" class="view" data-view-panel="kit-ia" hidden aria-labelledby="kit-title">
+      <div class="container page stack stack--lg">
+        <div class="card stack">
+          <div class="split card__header">
+            <div class="stack stack--xs">
+              <span class="badge badge--brand-soft badge--pill">KIT IA · CENTRO DE REFERENCIA PRÁCTICA</span>
+              <h1 id="kit-title" class="t-h1">Kit IA: Herramientas y Diccionario del Diseñador IA</h1>
+              <p class="t-body c-secondary measure">
+                Centro de referencia práctica de herramientas y vocabulario IA-First para el día a día del Product Designer. Explora el stack recomendado por cada fase del proceso de producto y domina los conceptos técnicos clave.
+              </p>
+            </div>
+            <div class="cluster split__aside">
+              <span class="badge badge--neutral">6 Fases · 44 Usos</span>
+              <span class="badge badge--neutral-solid">16 Conceptos</span>
+            </div>
+          </div>
+          <div class="cluster" role="tablist" aria-label="Secciones del Kit IA">
+            <a id="kit-subtab-tools" class="subtab" role="tab" href="#/kit-ia" aria-controls="kit-panel-tools">
+              <span>1. Herramientas de IA para diseño</span><span class="counter">6 Fases</span>
+            </a>
+            <a id="kit-subtab-dict" class="subtab" role="tab" href="#/kit-ia/diccionario" aria-controls="kit-panel-dict">
+              <span>2. Diccionario del Diseñador IA</span><span class="counter">16 Términos</span>
+            </a>
+          </div>
+        </div>
+
+        <div id="kit-panel-tools" class="stack stack--lg" role="tabpanel" aria-labelledby="kit-subtab-tools">
+          <div class="card card--sm stack stack--sm">
+            <div class="split">
+              <label class="search search--wide">
+                <span class="visually-hidden">Buscar herramienta o caso de uso</span>
+                <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
+                <input id="kit-tools-search" type="search" data-input="kit-tools-search" placeholder="Buscar herramienta o caso de uso (ej. Figma, NotebookLM, wireframes...)" autocomplete="off" />
+              </label>
+              <span id="kit-tools-count" class="t-mono-meta c-secondary split__aside" aria-live="polite">Mostrando 44 casos de uso en 6 fases</span>
+            </div>
+            <div id="kit-phase-pills" class="cluster" role="group" aria-label="Filtrar por fase"></div>
+          </div>
+          <div id="kit-tools-container" class="stack stack--lg"></div>
+        </div>
+
+        <div id="kit-panel-dict" class="stack stack--lg" role="tabpanel" aria-labelledby="kit-subtab-dict" hidden>
+          <div class="card card--sm split">
+            <label class="search search--wide">
+              <span class="visually-hidden">Buscar concepto</span>
+              <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
+              <input id="kit-dict-search" type="search" data-input="kit-dict-search" placeholder="Buscar concepto, significado o herramienta (ej. RAG, MCP, Token, Vibe Coding...)" autocomplete="off" />
+            </label>
+            <span id="kit-dict-count" class="t-mono-meta c-secondary split__aside" aria-live="polite">Mostrando 16 de 16 conceptos</span>
+          </div>
+          <div id="kit-dict-container" class="grid grid--2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VISTA 5 · GENERADOR DE PROMPTS (7 ENTREGABLES)
+         =================================================================== -->
+    <section id="view-prompt-studio" class="view" data-view-panel="prompt-studio" hidden aria-labelledby="pg-title">
+      <div class="container container--narrow page stack stack--lg">
+        <div class="card stack stack--lg">
+          <header class="card__header stack stack--xs">
+            <span class="badge badge--brand-soft badge--pill">CONTEXT ENGINEERING STUDIO · 7 ENTREGABLES SENIOR</span>
+            <h1 id="pg-title" class="t-h1">Generador Interactivo de Prompts de Contexto</h1>
+            <p class="t-body c-secondary">
+              Configura las variables de tu iniciativa y obtén un prompt estructurado de grado Staff/Lead listo para pegar en <strong>Claude CLI, Claude Desktop, Cursor o Gemini</strong>.
+            </p>
+          </header>
+
+          <form class="grid grid--2 prompt-form" data-form="prompt" novalidate>
+            <div class="field">
+              <label class="field__label" for="pg-deliverable">1. Tipo de Entregable</label>
+              <select id="pg-deliverable" class="field__control" name="deliverable"></select>
+            </div>
+            <div class="field">
+              <label class="field__label" for="pg-product">2. Producto / Industria</label>
+              <input id="pg-product" class="field__control" name="product" type="text" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="pg-kpi">3. KPI Principal / Métrica North Star</label>
+              <input id="pg-kpi" class="field__control" name="kpi" type="text" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="pg-constraints">4. Restricciones Técnicas &amp; Design System</label>
+              <input id="pg-constraints" class="field__control" name="constraints" type="text" />
+            </div>
+            <div class="field grid__full">
+              <label class="field__label" for="pg-problem">5. Problema Específico o Flujo a Resolver</label>
+              <textarea id="pg-problem" class="field__control" name="problem" rows="3"></textarea>
+            </div>
+          </form>
+
+          <div class="code-block">
+            <div class="code-block__head">
+              <span class="code-block__file"><span class="dot dot--success" aria-hidden="true"></span><span class="t-mono-label">prompt-contexto-senior.md</span></span>
+              <div class="cluster cluster--tight">
+                <button type="button" class="btn-compact btn-compact--inverse" data-action="reset-prompt">Restablecer</button>
+                <button type="button" class="btn btn--primary btn--sm" data-action="copy-prompt">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg>
+                  <span>Copiar Prompt</span>
+                </button>
+              </div>
+            </div>
+            <pre id="pg-output" class="code-block__pre" aria-live="polite" tabindex="0"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VISTA 6 · AUTOEVALUACIÓN (15 PUNTOS)
+         =================================================================== -->
+    <section id="view-assessment" class="view" data-view-panel="assessment" hidden aria-labelledby="as-title">
+      <div class="container container--narrow page stack stack--lg">
+        <div class="card stack">
+          <div class="split card__header">
+            <div class="stack stack--xs">
+              <span class="badge badge--brand-soft badge--pill">MAPA DE COMPETENCIAS · NIVEL SENIOR / STAFF</span>
+              <h1 id="as-title" class="t-h1">Autoevaluación Senior y Progreso del Programa</h1>
+              <p class="t-body c-secondary measure">
+                Evalúa tu dominio actual en las 5 competencias clave del diseño de producto <strong>IA-First</strong> (Diseñar CON IA + Diseñar PARA IA) y recibe recomendaciones exactas de qué módulos reforzar.
+              </p>
+            </div>
+            <div class="cluster split__aside">
+              <button type="button" class="btn btn--primary btn--sm" data-action="export-md">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" /></svg>
+                <span>Exportar Bitácora (.md)</span>
+              </button>
+              <button type="button" class="btn btn--outline btn--sm" data-action="reset-rubric">Limpiar rúbrica</button>
+            </div>
+          </div>
+          <div class="grid grid--3">
+            <div class="stat">
+              <span class="t-overline c-secondary">Lecciones Completadas</span>
+              <div id="summary-lessons-count" class="t-score-sm">0 / 28</div>
+              <p class="t-caption c-secondary">Avance curricular acumulado</p>
+            </div>
+            <div class="stat">
+              <span class="t-overline c-secondary">Checklists de Laboratorio</span>
+              <div id="summary-checks-count" class="t-score-sm c-success">0 / 26</div>
+              <p class="t-caption c-secondary">Prácticas aplicadas verificadas</p>
+            </div>
+            <div class="stat">
+              <span class="t-overline c-secondary">Notas Personales Guardadas</span>
+              <div id="summary-notes-count" class="t-score-sm c-brand">0</div>
+              <p class="t-caption c-secondary">Bitácora de aprendizaje en lecciones</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="inverse-panel stack" aria-live="polite">
+          <div class="split">
+            <div class="stack stack--xs">
+              <span class="t-eyebrow c-brand-inverse">RESULTADO DE AUTOEVALUACIÓN</span>
+              <div class="cluster cluster--baseline">
+                <span id="rubric-score-text" class="t-score c-on-inverse">0 / 15</span>
+                <span id="rubric-level-badge" class="badge badge--pill badge--level" data-level="none">Sin evaluar</span>
+              </div>
+            </div>
+            <span id="rubric-answered-text" class="t-mono-meta c-on-inverse-tertiary split__aside">0 de 5 competencias evaluadas</span>
+          </div>
+          <div class="progress progress--inverse progress--lg" role="progressbar" aria-label="Puntaje de autoevaluación" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="rubric-score-bar">
+            <div class="progress__bar"></div>
+          </div>
+          <p id="rubric-diagnosis" class="t-body c-on-inverse-secondary">
+            Selecciona un nivel en cada una de las 5 competencias inferiores para obtener tu diagnóstico y la ruta exacta de módulos recomendados.
+          </p>
+          <div id="rubric-recommendations" class="inverse-panel__footer stack stack--sm" hidden>
+            <span class="t-overline c-success-inverse">Módulos recomendados para reforzar:</span>
+            <div id="rubric-rec-list" class="cluster"></div>
+          </div>
+        </div>
+
+        <div id="rubric-competencies-list" class="stack"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       MODAL DE CONFIRMACIÓN · REINICIAR PROGRESO
+       ===================================================================== -->
+  <div id="reset-modal" class="modal" hidden>
+    <div class="modal__backdrop" data-action="close-reset"></div>
+    <div class="modal__dialog modal__dialog--sm" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-desc">
+      <div class="modal__body modal__body--confirm">
+        <span class="modal__danger-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+        </span>
+        <div class="stack stack--xs">
+          <h2 id="reset-title" class="t-h4">¿Reiniciar todo el progreso?</h2>
+          <p id="reset-desc" class="t-body-sm c-secondary">Se borrarán las lecciones completadas, los checklists marcados, tus notas personales y la rúbrica de autoevaluación guardados en este navegador.</p>
+        </div>
+      </div>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--outline btn--sm" data-action="close-reset">Cancelar</button>
+        <button type="button" class="btn btn--danger btn--sm" data-action="confirm-reset">Sí, reiniciar todo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL DE DETALLE · KIT IA
+       ===================================================================== -->
+  <div id="kit-tool-modal" class="modal" hidden>
+    <div class="modal__backdrop" data-action="close-kit-modal"></div>
+    <div class="modal__dialog modal__dialog--md" role="dialog" aria-modal="true" aria-labelledby="kit-modal-title">
+      <div class="modal__header">
+        <div class="stack stack--xs">
+          <span id="kit-modal-phase" class="badge">FASE 01 · DESCUBRIR</span>
+          <h2 id="kit-modal-title" class="t-h3">Título del caso de uso</h2>
+        </div>
+        <button type="button" class="icon-btn" data-action="close-kit-modal" aria-label="Cerrar detalle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div id="kit-modal-body" class="modal__body modal__body--scroll stack"></div>
+      <div class="modal__footer">
+        <span class="t-mono-meta c-secondary modal__hint">Presiona ESC o haz clic fuera para cerrar</span>
+        <button type="button" class="btn btn--neutral btn--sm modal__close-wide" data-action="close-kit-modal">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast no intrusivo -->
+  <div id="toast-banner" class="toast" role="status" aria-live="polite" hidden>
+    <span class="dot dot--success" aria-hidden="true"></span>
+    <span id="toast-message">Copiado al portapapeles</span>
+  </div>
+
+  <noscript>
+    <p class="noscript">Esta aplicación necesita JavaScript para mostrar los módulos, lecciones y herramientas interactivas.</p>
+  </noscript>
+
+  <!-- Datos del curso (scripts clásicos: funcionan también abriendo el archivo localmente) -->
+  <script src="./js/data/curriculum.js" defer></script>
+  <script src="./js/data/videos.js" defer></script>
+  <script src="./js/data/kit-ia.js" defer></script>
+  <script src="./js/data/rubric.js" defer></script>
+  <script src="./js/data/prompts.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</body>
+</html>

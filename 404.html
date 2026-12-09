@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Página no encontrada · AI-First Product Design</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    /* Las rutas del curso usan hash (#/...). Cualquier otra ruta vuelve a la portada del repositorio. */
+    (function () {
+      var parts = window.location.pathname.split('/').filter(Boolean);
+      var onProjectPages = /\.github\.io$/.test(window.location.hostname) && parts.length > 0;
+      var base = onProjectPages ? '/' + parts[0] + '/' : '/';
+      window.location.replace(base + '#/inicio');
+    })();
+  </script>
+</head>
+<body>
+  <p>Página no encontrada. <a href="./">Volver al inicio del programa</a>.</p>
+</body>
+</html>
