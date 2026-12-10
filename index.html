@@ -75,7 +75,7 @@
           <span class="t-caption c-secondary">Progreso</span>
           <span class="t-mono-label c-success" data-progress-text>0% (0/28)</span>
         </div>
-        <div class="progress" role="progressbar" aria-label="Progreso global" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress-bar>
+        <div class="progress" role="progressbar" aria-label="Progreso global" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 de 28 lecciones" data-progress-bar>
           <div class="progress__bar"></div>
         </div>
       </div>
@@ -128,7 +128,7 @@
                 <span class="t-label-sm">Tu avance en el programa</span>
                 <span class="t-mono-label c-success" data-progress-text>0% (0/28)</span>
               </div>
-              <div class="progress" role="progressbar" aria-label="Avance en el programa" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress-bar>
+              <div class="progress" role="progressbar" aria-label="Avance en el programa" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 de 28 lecciones" data-progress-bar>
                 <div class="progress__bar"></div>
               </div>
               <p class="t-caption c-secondary">Tu progreso, checklists y notas personales se guardan automáticamente.</p>
@@ -257,7 +257,7 @@
               <span class="t-caption c-secondary">Progreso</span>
               <span class="t-mono-label c-success" data-progress-text>0% (0/28)</span>
             </div>
-            <div class="progress" role="progressbar" aria-label="Progreso global" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-progress-bar>
+            <div class="progress" role="progressbar" aria-label="Progreso global" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 de 28 lecciones" data-progress-bar>
               <div class="progress__bar"></div>
             </div>
           </div>
@@ -318,17 +318,17 @@
               <span class="badge badge--neutral-solid">16 Conceptos</span>
             </div>
           </div>
-          <div class="cluster" role="tablist" aria-label="Secciones del Kit IA">
-            <a id="kit-subtab-tools" class="subtab" role="tab" href="#/kit-ia" aria-controls="kit-panel-tools">
+          <nav class="cluster" aria-label="Secciones del Kit IA">
+            <a id="kit-subtab-tools" class="subtab" href="#/kit-ia">
               <span>1. Herramientas de IA para diseño</span><span class="counter">6 Fases</span>
             </a>
-            <a id="kit-subtab-dict" class="subtab" role="tab" href="#/kit-ia/diccionario" aria-controls="kit-panel-dict">
+            <a id="kit-subtab-dict" class="subtab" href="#/kit-ia/diccionario">
               <span>2. Diccionario del Diseñador IA</span><span class="counter">16 Términos</span>
             </a>
-          </div>
+          </nav>
         </div>
 
-        <div id="kit-panel-tools" class="stack stack--lg" role="tabpanel" aria-labelledby="kit-subtab-tools">
+        <div id="kit-panel-tools" class="stack stack--lg">
           <div class="card card--sm stack stack--sm">
             <div class="split">
               <label class="search search--wide">
@@ -343,7 +343,7 @@
           <div id="kit-tools-container" class="stack stack--lg"></div>
         </div>
 
-        <div id="kit-panel-dict" class="stack stack--lg" role="tabpanel" aria-labelledby="kit-subtab-dict" hidden>
+        <div id="kit-panel-dict" class="stack stack--lg" hidden>
           <div class="card card--sm split">
             <label class="search search--wide">
               <span class="visually-hidden">Buscar concepto</span>
@@ -405,7 +405,8 @@
                 </button>
               </div>
             </div>
-            <pre id="pg-output" class="code-block__pre" aria-live="polite" tabindex="0"></pre>
+            <pre id="pg-output" class="code-block__pre" tabindex="0" aria-label="Prompt generado"></pre>
+            <span id="pg-status" class="visually-hidden" role="status" aria-live="polite"></span>
           </div>
         </div>
       </div>
@@ -517,7 +518,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
-      <div id="kit-modal-body" class="modal__body modal__body--scroll stack"></div>
+      <div id="kit-modal-body" class="modal__body modal__body--scroll stack" tabindex="0" role="region" aria-labelledby="kit-modal-title"></div>
       <div class="modal__footer">
         <span class="t-mono-meta c-secondary modal__hint">Presiona ESC o haz clic fuera para cerrar</span>
         <button type="button" class="btn btn--neutral btn--sm modal__close-wide" data-action="close-kit-modal">Cerrar</button>
@@ -526,9 +527,13 @@
   </div>
 
   <!-- Toast no intrusivo -->
-  <div id="toast-banner" class="toast" role="status" aria-live="polite" hidden>
+  <div id="toast-banner" class="toast" hidden>
     <span class="dot dot--success" aria-hidden="true"></span>
-    <span id="toast-message">Copiado al portapapeles</span>
+    <span id="toast-message" role="status" aria-live="polite">Copiado al portapapeles</span>
+    <span id="toast-alert" class="visually-hidden" role="alert"></span>
+    <button type="button" class="icon-btn toast__close" data-action="close-toast" aria-label="Cerrar aviso" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
   </div>
 
   <noscript>

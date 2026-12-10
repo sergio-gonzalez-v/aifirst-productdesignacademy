@@ -186,6 +186,7 @@
   --color-accent-neutral-subtle: var(--color-slate-100);
   --color-accent-on-inverse-subtle: var(--color-white-alpha-15);
   --color-accent-success: var(--color-emerald-500);
+  --color-accent-progress: var(--color-emerald-700); /* relleno de barra: ≥ 3:1 sobre bg/track (WCAG 1.4.11) */
   --color-accent-success-inverse: var(--color-emerald-500);
   --color-accent-success-soft: var(--color-emerald-50);
   --color-accent-success-subtle: var(--color-emerald-100);
@@ -197,10 +198,11 @@
   --color-icon-success: var(--color-emerald-400);
 
   /* data (infografía de arquitectura) */
+  /* Contraste ≥ 4.5:1 con texto blanco (WCAG 1.4.3). Iguales en ambos modos salvo step-3. */
   --color-data-step-1: var(--color-brand-600);
-  --color-data-step-2: var(--color-brand-500);
+  --color-data-step-2: var(--color-brand-700);
   --color-data-step-3: var(--color-slate-900);
-  --color-data-step-4: var(--color-emerald-600);
+  --color-data-step-4: var(--color-emerald-700);
 
   /* ------------------------------------------------------------------------
      3. RESPONSIVE · MODO MOBILE (por defecto, < 1024 px)
@@ -222,6 +224,7 @@
   --layout-card-padding: 24px;
   --layout-card-padding-compact: 24px;
   --layout-card-padding-sm: 20px;
+  --layout-control-height: 44px; /* área táctil mínima en mobile (regla interna 44 px) */
 
   /* ------------------------------------------------------------------------
      ESTILOS DE TEXTO (Figma · Text styles)
@@ -294,7 +297,6 @@
   --layout-modal-sm: 448px;
   --layout-modal-md: 672px;
   --layout-textarea-min: 96px;
-  --layout-control-height: 40px;
   --layout-touch-target: 44px;
   --layout-icon-sm: 16px;
   --layout-icon-md: 20px;
@@ -369,11 +371,9 @@
   --color-accent-warning-subtle: var(--color-amber-950);
 
   --color-icon-brand: var(--color-brand-400);
+  --color-accent-progress: var(--color-emerald-500);
 
-  --color-data-step-1: var(--color-brand-500);
-  --color-data-step-2: var(--color-brand-400);
   --color-data-step-3: var(--color-slate-600);
-  --color-data-step-4: var(--color-emerald-500);
 
   --shadow-color: rgb(0 0 0 / 0.3);
   --shadow-color-strong: rgb(0 0 0 / 0.45);
@@ -398,6 +398,7 @@
     --layout-card-padding: 32px;
     --layout-card-padding-compact: 28px;
     --layout-card-padding-sm: 24px;
+    --layout-control-height: 40px;
   }
 }
 
