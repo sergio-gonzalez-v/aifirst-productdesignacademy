@@ -971,6 +971,12 @@ select.field__control option { background: var(--color-bg-surface); color: var(-
   flex-shrink: 0;
 }
 
+.logo__mark {
+  width: var(--layout-logo-mark-size);
+  height: var(--layout-logo-mark-size);
+  display: block;
+}
+
 .header-progress { flex-direction: column; gap: var(--space-1); width: var(--layout-header-progress); }
 .header-progress__row { display: flex; align-items: center; justify-content: space-between; }
 
