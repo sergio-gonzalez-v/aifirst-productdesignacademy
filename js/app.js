@@ -130,9 +130,10 @@
   var ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>';
   var ICON_CHEVRON = '<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9l-7 7-7-7"/></svg>';
 
-  function setProgress(el, pct) {
+  function setProgress(el, pct, valueText) {
     if (!el) return;
     el.setAttribute('aria-valuenow', String(pct));
+    if (valueText) el.setAttribute('aria-valuetext', valueText);
     var bar = el.querySelector('.progress__bar');
     if (bar) bar.style.width = pct + '%';
   }
@@ -148,17 +149,53 @@
      clipboard API como respaldo si el navegador ya no lo admite.
      ------------------------------------------------------------------------ */
   var toastTimer = null;
-  function showToast(msg) {
+  /* Éxito: role="status", se oculta a los 5 s. Error: role="alert", queda visible
+     hasta que la persona lo cierra (WCAG 3.3.1 / 4.1.3). */
+  function showToast(msg, isError) {
     var banner = byId('toast-banner');
     var label = byId('toast-message');
+    var alertEl = byId('toast-alert');
+    var closeBtn = $('[data-action="close-toast"]');
     if (!banner || !label) return;
-    label.textContent = msg;
-    banner.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { banner.hidden = true; }, 2500);
+    banner.classList.toggle('toast--error', !!isError);
+    if (closeBtn) closeBtn.hidden = !isError;
+    if (isError) {
+      label.setAttribute('aria-hidden', 'true');
+      label.textContent = msg;
+      if (alertEl) { alertEl.textContent = ''; setTimeout(function () { alertEl.textContent = msg; }, 50); }
+    } else {
+      label.removeAttribute('aria-hidden');
+      if (alertEl) alertEl.textContent = '';
+      label.textContent = msg;
+      toastTimer = setTimeout(hideToast, 5000);
+    }
+    banner.hidden = false;
   }
 
-  function copyText(text, feedback) {
+  function hideToast() {
+    var banner = byId('toast-banner');
+    if (banner) banner.hidden = true;
+    clearTimeout(toastTimer);
+  }
+
+  function selectContents(el) {
+    if (!el || !window.getSelection) return false;
+    var range = document.createRange();
+    range.selectNodeContents(el);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    if (typeof el.focus === 'function') el.focus({ preventScroll: true });
+    return true;
+  }
+
+  function copyFailed(sourceEl) {
+    if (selectContents(sourceEl)) showToast('No se pudo copiar automáticamente. El texto quedó seleccionado: cópialo con Ctrl+C o ⌘C.', true);
+    else showToast('No se pudo copiar automáticamente. Selecciona el texto y cópialo con Ctrl+C o ⌘C.', true);
+  }
+
+  function copyText(text, feedback, sourceEl) {
     var ok = false;
     var active = document.activeElement;
     var ta = document.createElement('textarea');
@@ -177,16 +214,16 @@
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(
         function () { showToast(feedback || 'Copiado al portapapeles'); },
-        function () { showToast('No se pudo copiar automáticamente'); }
+        function () { copyFailed(sourceEl); }
       );
     } else {
-      showToast('No se pudo copiar automáticamente');
+      copyFailed(sourceEl);
     }
   }
 
   function copyTextById(elementId, feedback) {
     var el = byId(elementId);
-    if (el) copyText(el.textContent, feedback);
+    if (el) copyText(el.textContent, feedback, el);
   }
 
   /* ------------------------------------------------------------------------
@@ -447,7 +484,7 @@
     var text = pct + '% (' + done + '/' + total + ')';
 
     $all('[data-progress-text]').forEach(function (el) { el.textContent = text; });
-    $all('[data-progress-bar]').forEach(function (el) { setProgress(el, pct); });
+    $all('[data-progress-bar]').forEach(function (el) { setProgress(el, pct, done + ' de ' + total + ' lecciones'); });
 
     var heroCta = $('[data-cta="hero"]');
     var cardCta = $('[data-cta="card"]');
@@ -866,7 +903,7 @@
         '<div class="split card__footer align-center">' +
           '<div class="cluster cluster--tight">' + lesson.tools.map(function (t) { return '<span class="tag">' + escapeHtml(t) + '</span>'; }).join('') + '</div>' +
           '<button type="button" class="btn ' + (done ? 'btn--success' : 'btn--neutral') + ' btn--sm split__aside" data-action="toggle-lesson" data-id="' + lesson.id + '" aria-pressed="' + done + '">' +
-            (done ? ICON_CHECK + '<span>Lección completada</span>' : '<span>○</span><span>Marcar como completada</span>') +
+            (done ? ICON_CHECK + '<span>Lección completada</span>' : '<span aria-hidden="true">○</span><span>Marcar como completada</span>') +
           '</button>' +
         '</div>' +
       '</article>' +
@@ -1035,7 +1072,7 @@
     if (!wrap) return;
     wrap.innerHTML = VIDEO_FILTERS.map(function (f) {
       var href = f[0] === 'all' ? '#/videoteca' : '#/videoteca/' + f[0];
-      return '<a class="chip" href="' + href + '" aria-pressed="' + (state.videoModuleFilter === f[0]) + '">' + escapeHtml(f[1]) + '</a>';
+      return '<a class="chip" href="' + href + '"' + (state.videoModuleFilter === f[0] ? ' aria-current="true"' : '') + '>' + escapeHtml(f[1]) + '</a>';
     }).join('');
   }
 
@@ -1076,8 +1113,8 @@
     var isTools = state.kitIaSubtab === 'tools';
     var tBtn = byId('kit-subtab-tools');
     var dBtn = byId('kit-subtab-dict');
-    if (tBtn) tBtn.setAttribute('aria-selected', String(isTools));
-    if (dBtn) dBtn.setAttribute('aria-selected', String(!isTools));
+    if (tBtn) { if (isTools) tBtn.setAttribute('aria-current', 'page'); else tBtn.removeAttribute('aria-current'); }
+    if (dBtn) { if (!isTools) dBtn.setAttribute('aria-current', 'page'); else dBtn.removeAttribute('aria-current'); }
     var tp = byId('kit-panel-tools');
     var dp = byId('kit-panel-dict');
     if (tp) tp.hidden = !isTools;
@@ -1236,6 +1273,22 @@
     });
     var deliverable = val('pg-deliverable', 'prd');
     out.textContent = templates[deliverable] || templates.prd;
+    announcePromptUpdate();
+  }
+
+  /* El <pre> ya no es aria-live (releía el prompt completo en cada tecla):
+     se anuncia un aviso corto tras 1 s sin escribir. */
+  var promptStatusTimer = null;
+  var promptAnnounceReady = false;
+  function announcePromptUpdate() {
+    var status = byId('pg-status');
+    if (!status) return;
+    clearTimeout(promptStatusTimer);
+    if (!promptAnnounceReady) { promptAnnounceReady = true; return; }
+    promptStatusTimer = setTimeout(function () {
+      status.textContent = '';
+      setTimeout(function () { status.textContent = 'Prompt actualizado'; }, 50);
+    }, 1000);
   }
 
   /* ------------------------------------------------------------------------
@@ -1309,12 +1362,13 @@
         '<div class="split split--inline flex-wrap">' +
           '<h2 class="t-h4" id="comp-' + c.id + '">' + escapeHtml(c.title) + '</h2>' +
           '<div class="cluster cluster--tight">' + c.modules.map(function (m) {
-            return '<a class="badge badge--brand-soft" href="#/programas/' + m + '">' + m + '</a>';
+            return '<a class="badge badge--brand-soft badge--link" href="#/programas/' + m + '" aria-label="Ir al módulo ' + m + '">' + m + '</a>';
           }).join('') + '</div>' +
         '</div>' +
-        '<div class="grid grid--3" role="radiogroup" aria-labelledby="comp-' + c.id + '">' + c.levels.map(function (lvl) {
+        '<div class="grid grid--3" role="radiogroup" aria-labelledby="comp-' + c.id + '">' + c.levels.map(function (lvl, li) {
           var selected = current === lvl.score;
-          return '<button type="button" class="level-option" role="radio" aria-checked="' + selected + '" data-action="set-rubric" data-id="' + c.id + '" data-score="' + lvl.score + '">' +
+          var tabbable = selected || (!current && li === 0);
+          return '<button type="button" class="level-option" role="radio" aria-checked="' + selected + '" tabindex="' + (tabbable ? '0' : '-1') + '" data-action="set-rubric" data-id="' + c.id + '" data-score="' + lvl.score + '">' +
             '<span class="t-mono-label level-option__label">' + escapeHtml(lvl.label) + '</span>' +
             '<span class="t-body-sm c-secondary">' + escapeHtml(lvl.desc) + '</span>' +
           '</button>';
@@ -1411,6 +1465,7 @@
     },
     'open-kit-modal': function (el) { openKitToolModal(el.getAttribute('data-phase'), Number(el.getAttribute('data-index'))); },
     'close-kit-modal': function () { closeModal('kit-tool-modal'); },
+    'close-toast': function () { hideToast(); },
     'set-rubric': function (el) { setRubricScore(el.getAttribute('data-id'), Number(el.getAttribute('data-score'))); },
     'reset-rubric': function () { resetRubricOnly(); },
     'export-md': function () { exportProgressMarkdown(); },
