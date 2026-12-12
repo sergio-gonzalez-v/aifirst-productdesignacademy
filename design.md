@@ -239,6 +239,20 @@ Colección **Motion** de Figma, modo único *Valor*. Las duraciones son variable
 - Con `prefers-reduced-motion: reduce` todo dura `0.01ms` y no hay rebotes.
 - Las transiciones de cada componente están documentadas en Figma, en `03 · UI Kit` → *UI Kit · Documentación* → **07 · Movimiento**, con prototipos Smart Animate.
 
+**Microinteracciones implementadas** (`styles.css` §12 y `app.js`):
+
+| Componente | Comportamiento | Tokens |
+|---|---|---|
+| Botón copiar prompt (`.btn-copy`) | El ícono copy pasa a check, aparece un tooltip flotante y el fondo cambia a `action/success` durante 1,6 s | `fast` · `standard`, `spring` (check), `decelerate` (tooltip) |
+| Barras de progreso (`.progress__bar`) | El relleno se desplaza con `translateX` desde `--progress` (0–1). Al re-renderizar, anima desde el valor anterior | `slow` · `spring` |
+| Checklists (`[data-checklist]`) | La casilla rebota al marcarla y la barra de avance del checklist se actualiza | `normal` · `spring` |
+| Generador de Prompts (`#pg-output`) | Destello de opacidad cuando el prompt cambia al elegir un parámetro | `normal` · `decelerate` |
+| Glosario interactivo (`.term` + `.term-popover`) | La primera aparición de cada término del glosario del módulo en la lección abre un popover. Se cierra con Esc o con un clic fuera | entrada `fast` · `decelerate`, salida `instant` · `accelerate` |
+| Pestañas y subpestañas (`.tab-pill`) | Una píldora se desliza hasta la pestaña activa (FLIP con `transform`) | `normal` · `standard` |
+| Progreso de lectura (`.reading-progress`) | Una barra de 2 px bajo la cabecera sigue el scroll con `scaleX` | sin transición (scroll) |
+| Acordeones y chevrons | El chevron rota 180° y el contenido entra con opacity + `translateY` | `normal` · `standard` |
+
+
 
 **Tema:**
 - Un script en el `<head>` aplica `data-theme` antes del primer pintado: primero la preferencia guardada en `sg_aipd_theme`, si no existe, `prefers-color-scheme`.

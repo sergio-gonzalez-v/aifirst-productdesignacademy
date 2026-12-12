@@ -39,6 +39,7 @@
        CABECERA (Desktop 64 px · Mobile 64 px con carril de pestañas)
        ===================================================================== -->
   <header class="app-header">
+    <div class="reading-progress" aria-hidden="true"><span class="reading-progress__bar"></span></div>
     <div class="app-header__brand">
       <button type="button" class="icon-btn app-header__menu" data-action="toggle-drawer"
         aria-label="Abrir temario del curso" aria-controls="curriculum-sidebar" aria-expanded="false">
@@ -318,7 +319,7 @@
               <span class="badge badge--neutral-solid">16 Conceptos</span>
             </div>
           </div>
-          <div class="cluster" role="tablist" aria-label="Secciones del Kit IA">
+          <div class="cluster subtabs" role="tablist" aria-label="Secciones del Kit IA">
             <a id="kit-subtab-tools" class="subtab" role="tab" href="#/kit-ia" aria-controls="kit-panel-tools">
               <span>1. Herramientas de IA para diseño</span><span class="counter">6 Fases</span>
             </a>
@@ -399,9 +400,13 @@
               <span class="code-block__file"><span class="dot dot--success" aria-hidden="true"></span><span class="t-mono-label">prompt-contexto-senior.md</span></span>
               <div class="cluster cluster--tight">
                 <button type="button" class="btn-compact btn-compact--inverse" data-action="reset-prompt">Restablecer</button>
-                <button type="button" class="btn btn--primary btn--sm" data-action="copy-prompt">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></svg>
-                  <span>Copiar Prompt</span>
+                <button type="button" class="btn btn--primary btn--sm btn-copy" data-action="copy-prompt">
+                  <span class="btn-copy__icon" aria-hidden="true">
+                    <svg class="btn-copy__glyph" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h8" /></svg>
+                    <svg class="btn-copy__check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" /></svg>
+                  </span>
+                  <span class="btn-copy__label">Copiar Prompt</span>
+                  <span class="btn-copy__tip" aria-hidden="true">Copiado al portapapeles</span>
                 </button>
               </div>
             </div>
