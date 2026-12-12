@@ -55,7 +55,7 @@ En el código, el nombre de Figma se convierte en variable CSS cambiando `/` por
 |---|---|
 | Espacio (px) | `space/1` 4 · `space/1-5` 6 · `space/2` 8 · `space/2-5` 10 · `space/3` 12 · `space/3-5` 14 · `space/4` 16 · `space/5` 20 · `space/6` 24 · `space/7` 28 · `space/8` 32 · `space/10` 40 · `space/14` 56 |
 | Radio (px) | `radius/md` 6 · `radius/lg` 8 · `radius/xl` 12 · `radius/2xl` 16 · `radius/3xl` 24 · `radius/full` 999 |
-| Movimiento | `motion/duration/fast` 200 ms (hover, foco) · `motion/duration/base` 300 ms (acordeón, modal, cajón) · curva `ease-out` |
+| Movimiento | Colección **Motion** (ver 2.6). Las primitivas `motion/duration/fast` y `motion/duration/base` quedan como alias deprecados de `motion/duration/fast` (180) y `motion/duration/normal` (280). |
 | Opacidad | `opacity/overlay` 0.5 · `opacity/muted` 0.7 · `opacity/subtle` 0.3 · `opacity/faint` 0.15 |
 
 Las medidas fuera de escala que aparecen en el diseño son 2 px (padding vertical del Contador) y 4 px (radio del Contador). Quedan como excepción documentada y no se crean tokens nuevos para ellas.
@@ -212,11 +212,47 @@ Los tokens viven en [`css/tokens.css`](./css/tokens.css), con la misma estructur
 - `:root` define los **Primitivos**, los **Semánticos en modo Claro** y los **Responsive en modo Mobile**.
 - `[data-theme="dark"]` sobrescribe solo los semánticos que cambian en **Oscuro**.
 - `@media (min-width: 1024px)` sobrescribe los responsive para **Desktop**.
-- `@media (prefers-reduced-motion: reduce)` lleva las duraciones a 0 ms.
+- `@media (prefers-reduced-motion: reduce)` lleva todas las duraciones a `0.01ms` y cambia `spring` y `decelerate` por `standard` para eliminar rebotes.
 
 Además de las variables de Figma, `tokens.css` declara como tokens los **estilos** de Figma que no son variables (tipografía, elevación, foco) y las medidas de layout de la app (cabecera de 64 px, sidebar de 352 px, cajón de 320 px, modales de 448 y 672 px). Las dos excepciones fuera de escala (2 px y radio 4 px del Contador) quedan como `--space-0-5` y `--radius-sm`.
 
 **Regla de consumo:** `css/styles.css` no contiene ningún hex, `px` ni nombre de fuente; solo `var(--…)`. La única excepción técnica son los breakpoints de `@media` (640, 768, 1024, 1280+), porque CSS no permite variables dentro de una media query.
+
+### 2.6 Movimiento (colección Motion)
+
+Colección **Motion** de Figma, modo único *Valor*. Las duraciones son variables numéricas (ms) y las curvas, variables de texto. Cada una tiene code syntax web.
+
+| Token Figma | Valor | CSS | Uso |
+|---|---|---|---|
+| `motion/duration/instant` | 100 ms | `--motion-duration-instant` | Press, toggles, destello de opacidad |
+| `motion/duration/fast` | 180 ms | `--motion-duration-fast` | Hover, foco, Copiar → Copiado, tooltips |
+| `motion/duration/normal` | 280 ms | `--motion-duration-normal` | Acordeones, píldora de tabs, popovers, checklist |
+| `motion/duration/slow` | 420 ms | `--motion-duration-slow` | Barras de progreso, modales, cajón |
+| `motion/ease/standard` | `cubic-bezier(0.2, 0, 0, 1)` | `--motion-ease-standard` | Cambios de estado en pantalla |
+| `motion/ease/decelerate` | `cubic-bezier(0.22, 1, 0.36, 1)` | `--motion-ease-decelerate` | Entradas (popover, tooltip, toast) |
+| `motion/ease/accelerate` | `cubic-bezier(0.4, 0, 1, 1)` | `--motion-ease-accelerate` | Salidas |
+| `motion/ease/spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | `--motion-ease-spring` | Confirmar logros (check, progreso) |
+
+**Reglas de gobernanza del movimiento:**
+- Las microinteracciones solo animan `transform` y `opacity`. Los cambios de color de hover y foco siguen usando `motion/duration/fast` con `standard`.
+- Una entrada usa `decelerate` y una salida usa `accelerate`. `spring` se reserva para confirmar un logro, como un check o el avance de progreso.
+- Con `prefers-reduced-motion: reduce` todo dura `0.01ms` y no hay rebotes.
+- Las transiciones de cada componente están documentadas en Figma, en `03 · UI Kit` → *UI Kit · Documentación* → **07 · Movimiento**, con prototipos Smart Animate.
+
+**Microinteracciones implementadas** (`styles.css` §12 y `app.js`):
+
+| Componente | Comportamiento | Tokens |
+|---|---|---|
+| Botón copiar prompt (`.btn-copy`) | El ícono copy pasa a check, aparece un tooltip flotante y el fondo cambia a `action/success` durante 1,6 s | `fast` · `standard`, `spring` (check), `decelerate` (tooltip) |
+| Barras de progreso (`.progress__bar`) | El relleno se desplaza con `translateX` desde `--progress` (0–1). Al re-renderizar, anima desde el valor anterior | `slow` · `spring` |
+| Checklists (`[data-checklist]`) | La casilla rebota al marcarla y la barra de avance del checklist se actualiza | `normal` · `spring` |
+| Generador de Prompts (`#pg-output`) | Destello de opacidad cuando el prompt cambia al elegir un parámetro | `normal` · `decelerate` |
+| Glosario interactivo (`.term` + `.term-popover`) | La primera aparición de cada término del glosario del módulo en la lección abre un popover. Se cierra con Esc o con un clic fuera | entrada `fast` · `decelerate`, salida `instant` · `accelerate` |
+| Pestañas y subpestañas (`.tab-pill`) | Una píldora se desliza hasta la pestaña activa (FLIP con `transform`) | `normal` · `standard` |
+| Progreso de lectura (`.reading-progress`) | Una barra de 2 px bajo la cabecera sigue el scroll con `scaleX` | sin transición (scroll) |
+| Acordeones y chevrons | El chevron rota 180° y el contenido entra con opacity + `translateY` | `normal` · `standard` |
+
+
 
 **Tema:**
 - Un script en el `<head>` aplica `data-theme` antes del primer pintado: primero la preferencia guardada en `sg_aipd_theme`, si no existe, `prefers-color-scheme`.

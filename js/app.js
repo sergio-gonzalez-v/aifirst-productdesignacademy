@@ -130,16 +130,71 @@
   var ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>';
   var ICON_CHEVRON = '<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9l-7 7-7-7"/></svg>';
 
+  /* Botón Copiar Prompt (Figma · Botón copiar prompt: Por defecto / Hover / Copiado) */
+  function copyButtonHtml(label, attrs) {
+    return '<button type="button" class="btn btn--primary btn--sm btn-copy" ' + attrs + '>' +
+      '<span class="btn-copy__icon" aria-hidden="true">' +
+        '<svg class="btn-copy__glyph" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>' +
+        '<svg class="btn-copy__check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>' +
+      '</span>' +
+      '<span class="btn-copy__label">' + escapeHtml(label) + '</span>' +
+      '<span class="btn-copy__tip" aria-hidden="true">Copiado al portapapeles</span>' +
+    '</button>';
+  }
+
+  var COPIED_HOLD_MS = 1600;
+  function markCopied(btn) {
+    if (!btn || !btn.classList || !btn.classList.contains('btn-copy')) return;
+    var label = btn.querySelector('.btn-copy__label');
+    if (label && !btn.hasAttribute('data-label')) btn.setAttribute('data-label', label.textContent);
+    btn.setAttribute('data-state', 'copied');
+    if (label) label.textContent = '¡Copiado!';
+    clearTimeout(btn._copiedTimer);
+    btn._copiedTimer = setTimeout(function () {
+      btn.removeAttribute('data-state');
+      if (label) label.textContent = btn.getAttribute('data-label');
+    }, COPIED_HOLD_MS);
+  }
+
   function setProgress(el, pct) {
     if (!el) return;
     el.setAttribute('aria-valuenow', String(pct));
     var bar = el.querySelector('.progress__bar');
-    if (bar) bar.style.width = pct + '%';
+    if (bar) bar.style.setProperty('--progress', String(pct / 100));
+  }
+
+  /* Re-renders: conserva el valor anterior de cada barra y la anima al nuevo
+     (transform + --motion-ease-spring, definido en styles.css). */
+  function snapshotProgress(root) {
+    var snap = {};
+    $all('[role="progressbar"][aria-label]', root).forEach(function (el) {
+      snap[el.getAttribute('aria-label')] = Number(el.getAttribute('aria-valuenow')) || 0;
+    });
+    return snap;
+  }
+
+  function replayProgress(snap, root) {
+    $all('[role="progressbar"][aria-label]', root).forEach(function (el) {
+      var label = el.getAttribute('aria-label');
+      var now = Number(el.getAttribute('aria-valuenow')) || 0;
+      var bar = el.querySelector('.progress__bar');
+      if (!bar || !(label in snap) || snap[label] === now) return;
+      bar.style.setProperty('--progress', String(snap[label] / 100));
+      void bar.getBoundingClientRect();
+      bar.style.setProperty('--progress', String(now / 100));
+    });
+  }
+
+  function restartAnimation(el, className) {
+    if (!el) return;
+    el.classList.remove(className);
+    void el.offsetWidth;
+    el.classList.add(className);
   }
 
   function progressHtml(pct, label, extraClass) {
     return '<div class="progress ' + (extraClass || '') + '" role="progressbar" aria-label="' + escapeHtml(label) +
-      '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="progress__bar" style="width:' + pct + '%"></div></div>';
+      '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="progress__bar" style="--progress:' + (pct / 100) + '"></div></div>';
   }
 
   /* ------------------------------------------------------------------------
@@ -158,7 +213,7 @@
     toastTimer = setTimeout(function () { banner.hidden = true; }, 2500);
   }
 
-  function copyText(text, feedback) {
+  function copyText(text, feedback, onSuccess) {
     var ok = false;
     var active = document.activeElement;
     var ta = document.createElement('textarea');
@@ -173,10 +228,10 @@
     document.body.removeChild(ta);
     if (active && typeof active.focus === 'function') active.focus({ preventScroll: true });
 
-    if (ok) { showToast(feedback || 'Copiado al portapapeles'); return; }
+    if (ok) { showToast(feedback || 'Copiado al portapapeles'); if (onSuccess) onSuccess(); return; }
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(text).then(
-        function () { showToast(feedback || 'Copiado al portapapeles'); },
+        function () { showToast(feedback || 'Copiado al portapapeles'); if (onSuccess) onSuccess(); },
         function () { showToast('No se pudo copiar automáticamente'); }
       );
     } else {
@@ -184,9 +239,9 @@
     }
   }
 
-  function copyTextById(elementId, feedback) {
+  function copyTextById(elementId, feedback, trigger) {
     var el = byId(elementId);
-    if (el) copyText(el.textContent, feedback);
+    if (el) copyText(el.textContent, feedback, function () { markCopied(trigger); });
   }
 
   /* ------------------------------------------------------------------------
@@ -321,6 +376,64 @@
     closeDrawer(false);
     updateTitle();
     if (scrollTop) window.scrollTo(0, 0);
+    syncAllPills(true);
+    requestReadingProgress();
+  }
+
+  /* Píldora deslizante (Figma · Pestaña de navegación / Subpestaña).
+     FLIP: el tamaño final se fija al instante y solo se anima transform. */
+  function syncPill(container, active, animate) {
+    if (!container) return;
+    var pill = null;
+    for (var i = 0; i < container.children.length; i++) {
+      if (container.children[i].classList.contains('tab-pill')) { pill = container.children[i]; break; }
+    }
+    if (!pill) {
+      pill = document.createElement('span');
+      pill.className = 'tab-pill';
+      pill.setAttribute('aria-hidden', 'true');
+      container.insertBefore(pill, container.firstChild);
+      container.classList.add('has-pill');
+      animate = false;
+    }
+    if (!active || !active.offsetWidth) { pill.style.opacity = '0'; pill._box = null; return; }
+    var box = { x: active.offsetLeft, y: active.offsetTop, w: active.offsetWidth, h: active.offsetHeight };
+    var prev = pill._box;
+    pill.classList.add('is-instant');
+    pill.style.width = box.w + 'px';
+    pill.style.height = box.h + 'px';
+    if (animate && prev && (prev.x !== box.x || prev.y !== box.y || prev.w !== box.w)) {
+      pill.style.transform = 'translate(' + prev.x + 'px, ' + prev.y + 'px) scaleX(' + (prev.w / box.w) + ')';
+      void pill.offsetWidth;
+      pill.classList.remove('is-instant');
+      pill.style.transform = 'translate(' + box.x + 'px, ' + box.y + 'px)';
+    } else {
+      pill.style.transform = 'translate(' + box.x + 'px, ' + box.y + 'px)';
+      void pill.offsetWidth;
+      pill.classList.remove('is-instant');
+    }
+    pill.style.opacity = '1';
+    pill._box = box;
+  }
+
+  function syncAllPills(animate) {
+    syncPill($('.nav-tabs'), $('.nav-tab[aria-current="page"]'), animate);
+    syncPill($('.subtabs'), $('.subtab[aria-selected="true"]'), animate);
+  }
+
+  /* Indicador de progreso de lectura bajo la cabecera */
+  var readingFrame = 0;
+  function updateReadingProgress() {
+    readingFrame = 0;
+    var bar = $('.reading-progress__bar');
+    if (!bar) return;
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    var ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    bar.style.setProperty('--reading', ratio.toFixed(4));
+  }
+  function requestReadingProgress() {
+    if (!readingFrame) readingFrame = window.requestAnimationFrame(updateReadingProgress);
   }
 
   function updateTitle() {
@@ -495,9 +608,34 @@
     var idx = state.openHomeModules.indexOf(moduleId);
     if (idx === -1) state.openHomeModules.push(moduleId);
     else state.openHomeModules.splice(idx, 1);
-    renderHomeCover();
-    var btn = $('[data-action="toggle-home-module"][data-id="' + moduleId + '"].icon-btn');
-    if (btn) btn.focus();
+    /* Actualización en el sitio: el chevron rota (transform) y el cuerpo entra
+       con motion-fade-down, sin re-renderizar el acordeón completo. */
+    var isOpen = idx === -1;
+    var mod = findModule(moduleId);
+    var btns = $all('[data-action="toggle-home-module"][data-id="' + moduleId + '"]', byId('home-curriculum-accordion'));
+    if (!mod || !btns.length) { renderHomeCover(); return; }
+    btns.forEach(function (b) {
+      b.setAttribute('aria-expanded', String(isOpen));
+      if (b.classList.contains('icon-btn')) b.setAttribute('aria-label', (isOpen ? 'Ocultar' : 'Desplegar') + ' lecciones de ' + mod.code);
+    });
+    var card = btns[0].closest('.module-card');
+    var body = byId('home-mod-' + moduleId);
+    if (isOpen && !body && card) card.insertAdjacentHTML('beforeend', homeModuleBodyHtml(mod));
+    else if (!isOpen && body) body.parentNode.removeChild(body);
+  }
+
+  function homeModuleBodyHtml(mod) {
+    return '<div class="module-card__body" id="home-mod-' + mod.id + '">' + mod.lessons.map(function (l, idx) {
+      var done = isDone(l.id);
+      return '' +
+        '<a class="lesson-row" href="#/leccion/' + l.id + '">' +
+          '<span class="lesson-row__main">' +
+            '<span class="num ' + (done ? 'num--done' : '') + '">' + (done ? '✓<span class="visually-hidden"> Completada:</span>' : pad2(idx + 1)) + '</span>' +
+            '<span class="lesson-row__title">' + escapeHtml(l.title) + '</span>' +
+          '</span>' +
+          '<span class="t-mono-meta c-secondary lesson-row__meta">⏱ ' + escapeHtml(l.duration) + '</span>' +
+        '</a>';
+    }).join('') + '</div>';
   }
 
   function renderHomeCover() {
@@ -524,17 +662,7 @@
               '<button type="button" class="icon-btn" data-action="toggle-home-module" data-id="' + mod.id + '" aria-expanded="' + isOpen + '" aria-controls="' + bodyId + '" aria-label="' + (isOpen ? 'Ocultar' : 'Desplegar') + ' lecciones de ' + escapeHtml(mod.code) + '">' + ICON_CHEVRON + '</button>' +
             '</div>' +
           '</div>' +
-          (isOpen ? '<div class="module-card__body" id="' + bodyId + '">' + mod.lessons.map(function (l, idx) {
-            var done = isDone(l.id);
-            return '' +
-              '<a class="lesson-row" href="#/leccion/' + l.id + '">' +
-                '<span class="lesson-row__main">' +
-                  '<span class="num ' + (done ? 'num--done' : '') + '">' + (done ? '✓<span class="visually-hidden"> Completada:</span>' : pad2(idx + 1)) + '</span>' +
-                  '<span class="lesson-row__title">' + escapeHtml(l.title) + '</span>' +
-                '</span>' +
-                '<span class="t-mono-meta c-secondary lesson-row__meta">⏱ ' + escapeHtml(l.duration) + '</span>' +
-              '</a>';
-          }).join('') + '</div>' : '') +
+          (isOpen ? homeModuleBodyHtml(mod) : '') +
         '</article>';
     }).join('');
   }
@@ -711,6 +839,80 @@
     }).join('') + '</div>';
   }
 
+  /* Checklist con barra de avance propia (Figma · Ítem de checklist + Barra de progreso) */
+  /* Glosario interactivo (Figma · Popover de glosario: Oculto / Visible).
+     Enlaza la primera aparición de cada término del glosario del módulo. */
+  var termSeq = 0;
+  function glossaryLinker(mod) {
+    var guide = MODULE_DEEP_GUIDES[mod.id];
+    var letters = 'A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ';
+    var pending = (guide && guide.glossary ? guide.glossary : []).map(function (g) {
+      return { base: g.term.replace(/\s*\(.*\)\s*$/, ''), term: g.term, desc: g.desc };
+    }).filter(function (g) { return g.base.length > 2; })
+      .sort(function (a, b) { return b.base.length - a.base.length; });
+    return function (text) {
+      var html = escapeHtml(text);
+      var slots = [];
+      pending = pending.filter(function (g) {
+        var needle = escapeHtml(g.base).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        var m = new RegExp('(^|[^' + letters + '])(' + needle + ')(?![' + letters + '])').exec(html);
+        if (!m) return true;
+        var id = 'term-pop-' + (++termSeq);
+        slots.push('<span class="term-wrap">' +
+          '<button type="button" class="term" data-action="toggle-term" aria-expanded="false" aria-controls="' + id + '">' + m[2] + '</button>' +
+          '<span class="term-popover" id="' + id + '" role="note">' +
+            '<span class="t-eyebrow c-brand">Glosario · ' + escapeHtml(mod.id) + '</span>' +
+            '<strong class="t-label-sm-strong">' + escapeHtml(g.term) + '</strong>' +
+            '<span class="t-body-sm c-secondary">' + escapeHtml(g.desc) + '</span>' +
+          '</span></span>');
+        html = html.slice(0, m.index + m[1].length) + '\u0000' + (slots.length - 1) + '\u0000' + html.slice(m.index + m[0].length);
+        return false;
+      });
+      return html.replace(/\u0000(\d+)\u0000/g, function (_, i) { return slots[Number(i)]; });
+    };
+  }
+
+  function closeTerms(except) {
+    $all('.term[aria-expanded="true"]').forEach(function (btn) {
+      if (btn === except) return;
+      btn.setAttribute('aria-expanded', 'false');
+      var pop = byId(btn.getAttribute('aria-controls'));
+      if (pop) pop.removeAttribute('data-open');
+    });
+  }
+
+  function toggleTerm(btn) {
+    var pop = byId(btn.getAttribute('aria-controls'));
+    if (!pop) return;
+    var willOpen = btn.getAttribute('aria-expanded') !== 'true';
+    closeTerms(btn);
+    if (willOpen) {
+      /* Mantiene el popover dentro del viewport en mobile */
+      pop.style.setProperty('--term-shift', '0px');
+      var r = pop.getBoundingClientRect();
+      var margin = 16;
+      var overflow = r.left + pop.offsetWidth - (document.documentElement.clientWidth - margin);
+      pop.style.setProperty('--term-shift', overflow > 0 ? (-Math.min(overflow, r.left - margin)) + 'px' : '0px');
+      pop.setAttribute('data-open', 'true');
+    } else {
+      pop.removeAttribute('data-open');
+    }
+    btn.setAttribute('aria-expanded', String(willOpen));
+  }
+
+  function checklistHtml(items, label) {
+    var done = items.filter(function (it) { return state.completedChecks.indexOf(it.id) !== -1; }).length;
+    var pct = items.length ? Math.round((done / items.length) * 100) : 0;
+    return '<div class="stack stack--sm" data-checklist>' +
+      '<div class="checklist-progress">' +
+        '<div class="cluster justify-between"><span class="t-caption c-secondary">Avance</span>' +
+        '<span class="t-mono-label c-success" data-checklist-text>' + done + '/' + items.length + '</span></div>' +
+        progressHtml(pct, label) +
+      '</div>' +
+      '<ul class="stack stack--sm">' + items.map(function (it) { return checkItemHtml(it.id, it.text, 'toggle-check'); }).join('') + '</ul>' +
+    '</div>';
+  }
+
   function checkItemHtml(id, text, action) {
     var checked = state.completedChecks.indexOf(id) !== -1;
     return '<li><label class="check-item' + (checked ? ' is-checked' : '') + '">' +
@@ -812,9 +1014,9 @@
       /* Checklist del módulo */
       '<section class="card card--compact stack">' +
         sectionHead('Checklist del Módulo', 'c-brand', escapeHtml(mod.checklistTitle), 't-h3', '<span class="t-caption c-secondary">Persistente</span>') +
-        '<ul class="stack stack--sm">' + mod.checklist.map(function (text, cIdx) {
-          return checkItemHtml(mod.id + '-chk-' + cIdx, text, 'toggle-check');
-        }).join('') + '</ul>' +
+        checklistHtml(mod.checklist.map(function (text, cIdx) {
+          return { id: mod.id + '-chk-' + cIdx, text: text };
+        }), 'Avance del checklist de ' + mod.code) +
       '</section>' +
 
       /* Glosario */
@@ -847,6 +1049,7 @@
     var next = idx < flat.length - 1 ? flat[idx + 1] : null;
     var g = buildLessonDeepContent(lesson, mod);
     var savedNote = state.lessonNotes[lesson.id] || '';
+    var linkTerms = glossaryLinker(mod);
 
     container.innerHTML = '' +
       /* 1. Retorno + cabecera */
@@ -861,8 +1064,8 @@
           '<span class="badge badge--neutral">⏱ ' + escapeHtml(lesson.duration) + '</span>' +
         '</div>' +
         '<h1 class="t-h1">' + escapeHtml(lesson.title) + '</h1>' +
-        '<div class="callout callout--brand stack stack--xs"><span class="t-eyebrow c-brand">Objetivo de aprendizaje</span><p class="t-body">' + escapeHtml(lesson.objective) + '</p></div>' +
-        '<p class="t-body-lg c-secondary">' + escapeHtml(lesson.summary) + '</p>' +
+        '<div class="callout callout--brand stack stack--xs"><span class="t-eyebrow c-brand">Objetivo de aprendizaje</span><p class="t-body">' + linkTerms(lesson.objective) + '</p></div>' +
+        '<p class="t-body-lg c-secondary">' + linkTerms(lesson.summary) + '</p>' +
         '<div class="split card__footer align-center">' +
           '<div class="cluster cluster--tight">' + lesson.tools.map(function (t) { return '<span class="tag">' + escapeHtml(t) + '</span>'; }).join('') + '</div>' +
           '<button type="button" class="btn ' + (done ? 'btn--success' : 'btn--neutral') + ' btn--sm split__aside" data-action="toggle-lesson" data-id="' + lesson.id + '" aria-pressed="' + done + '">' +
@@ -876,7 +1079,7 @@
         '<h2 id="kp-title" class="t-overline">Criterio Técnico &amp; Arquitectura</h2>' +
         '<div class="stack stack--sm">' + lesson.keyPoints.map(function (kp, i) {
           return '<div class="keypoint"><span class="num">0' + (i + 1) + '</span><h3 class="t-h4 keypoint__title">' + escapeHtml(kp.title) + '</h3>' +
-            '<p class="t-body c-secondary keypoint__detail">' + escapeHtml(kp.detail) + '</p></div>';
+            '<p class="t-body c-secondary keypoint__detail">' + linkTerms(kp.detail) + '</p></div>';
         }).join('') + '</div>' +
       '</section>' +
 
@@ -910,7 +1113,7 @@
       '<section class="code-block code-block--lg">' +
         '<div class="code-block__head">' +
           '<div class="stack stack--xs"><span class="t-eyebrow c-success-inverse">PROMPT DE EJECUCIÓN · LISTO PARA COPIAR</span><h2 class="t-h4 c-on-inverse">' + escapeHtml(lesson.promptTitle) + '</h2></div>' +
-          '<button type="button" class="btn btn--primary btn--sm" data-action="copy-by-id" data-id="lesson-prompt-pre" data-feedback="Prompt copiado al portapapeles">Copiar Prompt</button>' +
+          copyButtonHtml('Copiar Prompt', 'data-action="copy-by-id" data-id="lesson-prompt-pre" data-feedback="Prompt copiado al portapapeles"') +
         '</div>' +
         '<pre id="lesson-prompt-pre" class="code-block__pre" tabindex="0">' + escapeHtml(lesson.promptCode) + '</pre>' +
       '</section>' +
@@ -940,9 +1143,9 @@
           '<ol class="ordered-list c-secondary">' + g.lab.steps.map(function (s) { return '<li>' + escapeHtml(s) + '</li>'; }).join('') + '</ol>' +
           '<p><strong>Entregable:</strong> ' + escapeHtml(g.lab.deliverable) + '</p>' +
         '</div>' +
-        '<ul class="stack stack--sm">' + g.lab.criteria.map(function (crit, cIdx) {
-          return checkItemHtml(lesson.id + '-lab-' + cIdx, crit, 'toggle-check');
-        }).join('') + '</ul>' +
+        checklistHtml(g.lab.criteria.map(function (crit, cIdx) {
+          return { id: lesson.id + '-lab-' + cIdx, text: crit };
+        }), 'Avance del laboratorio') +
       '</section>' +
 
       /* 11. Playlist de la lección */
@@ -985,10 +1188,16 @@
     if (idx === -1) { state.completedLessons.push(lessonId); showToast('Lección completada ✓'); }
     else { state.completedLessons.splice(idx, 1); showToast('Lección desmarcada'); }
     persistState();
+    var main = byId('lesson-main-content');
+    var snap = snapshotProgress(main);
     renderSidebar();
     renderCurriculumContent();
+    replayProgress(snap, main);
     var btn = $('[data-action="toggle-lesson"]');
-    if (btn) btn.focus();
+    if (btn) {
+      btn.focus();
+      if (idx === -1) restartAnimation(btn, 'motion-confirm');
+    }
   }
 
   function toggleChecklistItem(checkId, input) {
@@ -998,7 +1207,19 @@
     persistState();
     /* Actualización local sin re-render: conserva foco y scroll */
     var label = input && input.closest('.check-item');
-    if (label) label.classList.toggle('is-checked', idx === -1);
+    if (label) {
+      label.classList.toggle('is-checked', idx === -1);
+      if (idx === -1) restartAnimation(label, 'is-just-checked');
+      else label.classList.remove('is-just-checked');
+    }
+    var list = input && input.closest('[data-checklist]');
+    if (list) {
+      var boxes = $all('input[type="checkbox"]', list);
+      var done = boxes.filter(function (b) { return b.checked; }).length;
+      var text = $('[data-checklist-text]', list);
+      if (text) text.textContent = done + '/' + boxes.length;
+      setProgress($('[role="progressbar"]', list), boxes.length ? Math.round((done / boxes.length) * 100) : 0);
+    }
   }
 
   var noteTimer = null;
@@ -1082,6 +1303,7 @@
     var dp = byId('kit-panel-dict');
     if (tp) tp.hidden = !isTools;
     if (dp) dp.hidden = isTools;
+    syncPill($('.subtabs'), isTools ? tBtn : dBtn, true);
   }
 
   function renderKitPhasePills() {
@@ -1224,7 +1446,7 @@
     if (sel) sel.value = 'prd';
   }
 
-  function buildCustomPrompt() {
+  function buildCustomPrompt(flash) {
     var out = byId('pg-output');
     if (!out || typeof D.buildPromptTemplates !== 'function') return;
     function val(id, ph) { var el = byId(id); var v = el ? el.value.trim() : ''; return v || ph; }
@@ -1235,7 +1457,10 @@
       problem: val('pg-problem', '[Problema o Flujo]')
     });
     var deliverable = val('pg-deliverable', 'prd');
-    out.textContent = templates[deliverable] || templates.prd;
+    var next = templates[deliverable] || templates.prd;
+    var changed = out.textContent !== next;
+    out.textContent = next;
+    if (flash && changed) restartAnimation(out, 'is-flashing');
   }
 
   /* ------------------------------------------------------------------------
@@ -1399,9 +1624,10 @@
     'toggle-lesson': function (el) { toggleLessonComplete(el.getAttribute('data-id')); },
     'copy-glossary': function (el) { copyModuleGlossary(el.getAttribute('data-id')); },
     'copy-link': function (el) { copyText(el.getAttribute('data-url'), 'Enlace de YouTube copiado'); },
-    'copy-by-id': function (el) { copyTextById(el.getAttribute('data-id'), el.getAttribute('data-feedback')); },
-    'copy-prompt': function () { copyTextById('pg-output', 'Prompt de contexto copiado'); },
-    'reset-prompt': function () { fillPromptDefaults(); buildCustomPrompt(); showToast('Campos restablecidos'); },
+    'copy-by-id': function (el) { copyTextById(el.getAttribute('data-id'), el.getAttribute('data-feedback'), el); },
+    'copy-prompt': function (el) { copyTextById('pg-output', 'Prompt de contexto copiado', el); },
+    'reset-prompt': function () { fillPromptDefaults(); buildCustomPrompt(true); showToast('Campos restablecidos'); },
+    'toggle-term': function (el) { toggleTerm(el); },
     'set-phase': function (el) { state.kitIaPhaseFilter = el.getAttribute('data-value'); renderKitIaTools(); },
     'reset-kit-tools': function () { resetKitToolFilters(); },
     'reset-kit-dict': function () {
@@ -1420,6 +1646,7 @@
   };
 
   function onClick(e) {
+    if (!e.target.closest('.term-wrap')) closeTerms();
     var el = e.target.closest('[data-action]');
     if (el && el.tagName !== 'INPUT') {
       var fn = ACTIONS[el.getAttribute('data-action')];
@@ -1436,7 +1663,7 @@
     if (el.matches('input[type="checkbox"][data-action="toggle-check"]')) {
       toggleChecklistItem(el.getAttribute('data-id'), el);
     } else if (el.closest('[data-form="prompt"]')) {
-      buildCustomPrompt();
+      buildCustomPrompt(true);
     }
   }
 
@@ -1451,11 +1678,13 @@
       if (status) status.textContent = 'Guardando…';
       saveLessonNote(el.getAttribute('data-id'), el.value);
     }
-    else if (el.closest('[data-form="prompt"]')) buildCustomPrompt();
+    else if (el.closest('[data-form="prompt"]')) buildCustomPrompt(el.tagName === 'SELECT');
   }
 
   function onKeydown(e) {
     if (e.key === 'Escape') {
+      var openTerm = $('.term[aria-expanded="true"]');
+      if (openTerm) { closeTerms(); openTerm.focus(); return; }
       if (openModalId) { closeModal(); return; }
       var sb = byId('curriculum-sidebar');
       if (sb && sb.classList.contains('is-open')) closeDrawer();
@@ -1490,6 +1719,9 @@
       var form = $('[data-form="prompt"]');
       if (form) form.addEventListener('submit', function (e) { e.preventDefault(); });
       window.addEventListener('hashchange', handleRoute);
+      window.addEventListener('scroll', requestReadingProgress, { passive: true });
+      window.addEventListener('resize', function () { syncAllPills(false); requestReadingProgress(); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { syncAllPills(false); });
       if (desktopMq) {
         var onMq = function () { if (isDesktop()) closeDrawer(false); };
         if (desktopMq.addEventListener) desktopMq.addEventListener('change', onMq);

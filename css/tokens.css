@@ -102,9 +102,20 @@
   --radius-3xl: 24px;
   --radius-full: 999px;
 
-  --motion-duration-fast: 200ms;
-  --motion-duration-base: 300ms;
-  --motion-ease: ease-out;
+  /* Movimiento · colección Motion de Figma (1:1). Solo animar transform y opacity. */
+  --motion-duration-instant: 100ms; /* press, toggles, destello de opacidad */
+  --motion-duration-fast: 180ms;    /* hover, foco, Copiar → Copiado, tooltips */
+  --motion-duration-normal: 280ms;  /* acordeones, píldora de tabs, popovers, checklist */
+  --motion-duration-slow: 420ms;    /* barras de progreso, modales, cajón */
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);       /* cambios de estado */
+  --motion-ease-decelerate: cubic-bezier(0.22, 1, 0.36, 1); /* entradas */
+  --motion-ease-accelerate: cubic-bezier(0.4, 0, 1, 1);     /* salidas */
+  --motion-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);  /* confirmar logros */
+
+  /* Alias deprecados (Primitivos/motion/duration/base y la curva anterior).
+     Se mantienen para no romper estilos; usar los tokens de arriba. */
+  --motion-duration-base: var(--motion-duration-normal);
+  --motion-ease: var(--motion-ease-standard);
 
   --opacity-overlay: 0.5;
   --opacity-muted: 0.7;
@@ -305,6 +316,8 @@
   --layout-measure: 768px;
   --layout-video-info-min: 288px;
   --layout-modal-max-h: 88vh;
+  --layout-popover-width: 260px;          /* Popover de glosario (Figma 260) */
+  --layout-reading-progress-height: 2px;  /* indicador de lectura bajo la cabecera */
 
   --z-header: 40;
   --z-drawer: 45;
@@ -401,10 +414,16 @@
   }
 }
 
-/* Movimiento reducido: todas las duraciones a 0 */
+/* Movimiento reducido: duraciones a 0.01ms (los eventos transitionend siguen
+   disparándose) y sin rebotes: spring y decelerate pasan a la curva estándar. */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --motion-duration-fast: 0ms;
-    --motion-duration-base: 0ms;
+    --motion-duration-instant: 0.01ms;
+    --motion-duration-fast: 0.01ms;
+    --motion-duration-normal: 0.01ms;
+    --motion-duration-slow: 0.01ms;
+    --motion-ease-spring: var(--motion-ease-standard);
+    --motion-ease-decelerate: var(--motion-ease-standard);
   }
+  html { scroll-behavior: auto; }
 }
