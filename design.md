@@ -14,7 +14,7 @@ Documento maestro del Design System. Reúne las decisiones del archivo de Figma 
 
 | Capa | Decisión | Por qué |
 |---|---|---|
-| Markup | HTML5 semántico en un solo `index.html` (SPA con 6 vistas) | GitHub Pages sirve archivos estáticos. Una sola página comparte estado y progreso entre vistas. |
+| Markup | HTML5 semántico en un solo `index.html` (SPA con 7 vistas) | GitHub Pages sirve archivos estáticos. Una sola página comparte estado y progreso entre vistas. |
 | Estilos | CSS propio: `css/tokens.css` + `css/styles.css`, sin Tailwind ni preprocesadores | Las variables CSS resuelven Claro/Oscuro y Desktop/Mobile sin duplicar clases ni compilar. |
 | Lógica | JavaScript vanilla en `js/app.js` (IIFE, sin dependencias) + datos en `js/data/*.js` | Sin bundler. Scripts clásicos con `defer` para que funcione también abriendo el archivo con doble clic. |
 | Rutas | Hash router (`#/inicio`, `#/programas/M00`, `#/leccion/m0-l1`…) | Funciona en `usuario.github.io/repo/` sin reglas de reescritura y permite enlazar cada lección. |
@@ -422,6 +422,7 @@ Todas las superposiciones atrapan el foco, devuelven el foco al disparador al ce
 | Kit IA (`view-kit-ia`) | `Kit IA · Herramientas` / `· Diccionario` / `· Modal de detalle` | Subpestañas, buscador, filtro por fases, grillas por fase y diccionario de 16 conceptos. |
 | Generador de Prompts (`view-prompt-studio`) | `Generador de Prompts` | 5 campos + salida en vivo en un bloque `bg/inverse` con Copiar. |
 | Autoevaluación (`view-assessment`) | `Autoevaluación` | Resumen (lecciones, checklists, notas), puntaje 0/15 y 5 competencias × 3 niveles. |
+| Informe IA en Diseño 2026 (`view-report`) | Pendiente en Figma | Hero, tabla de tendencias con barras 2025/2026, escala de autonomía, cifras, avisos "En la práctica" y 5 pilares. |
 | Estados globales | `Estados globales` | Modal de reinicio y toast. |
 
 Todas las vistas existen en **Claro y Oscuro** y en **Desktop y Mobile**. En código se usa un solo bloque por vista, y los tokens resuelven las diferencias.
@@ -437,6 +438,7 @@ Todas las vistas existen en **Claro y Oscuro** y en **Desktop y Mobile**. En có
 | `#/kit-ia` · `#/kit-ia/diccionario` | Kit IA, por subpestaña |
 | `#/generador` | Generador de Prompts |
 | `#/autoevaluacion` | Autoevaluación |
+| `#/ia-en-diseno-2026` | Informe IA en Diseño 2026 |
 
 ### 7.1 Estado y persistencia (igual al HTML)
 
@@ -491,5 +493,6 @@ Todas las vistas existen en **Claro y Oscuro** y en **Desktop y Mobile**. En có
 | Selector de tema Claro/Oscuro en la cabecera (no está en Figma) | Requisito del sitio público. Es un Botón de ícono con el mismo estilo que Reiniciar. |
 | Infografía como lista HTML y no como SVG | Usa los tokens `data/step-*` y se apila en mobile sin recalcular coordenadas. |
 | Copiar: `execCommand` primero, Clipboard API de respaldo | Mantiene el funcionamiento dentro de iframes (Google Sites) y cubre navegadores que ya no lo admiten. |
+| Informe 2026 fuera de las pestañas | Se abre desde un banner `bg/inverse` al final de Inicio. Una séptima pestaña no cabe en la cabecera desktop. |
 | Sin Tailwind | Evita el CDN de desarrollo en producción. Los tokens viven en CSS y no requieren compilación. |
 | Nombre del curso y del instructor en la cabecera solo desde 1360 px | Entre 1024 y 1359 px las 6 pestañas no caben junto al título. |
