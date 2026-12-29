@@ -1138,6 +1138,35 @@ select.field__control option { background: var(--color-bg-surface); color: var(-
   body { background: var(--color-white); }
 }
 
+/* Informe IA en Diseño 2026 · banner de Inicio */
+.report-banner { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: center; }
+.report-banner__cta { padding-top: var(--space-2); }
+.report-banner__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.report-banner__stats li { display: flex; flex-direction: column; gap: var(--space-1); }
+@media (min-width: 1024px) {
+  .report-banner { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-10); }
+}
+@media (max-width: 639px) { .report-banner__cta .btn { width: 100%; } }
+
+/* Informe · vista */
+.report-hero { padding-block: var(--layout-hero-padding-y); }
+.report-back { align-self: flex-start; min-height: var(--layout-touch-target); }
+.report-stats, .autonomy { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--layout-header-progress)), 1fr)); gap: var(--space-3); }
+.autonomy__step { display: flex; flex-direction: column; gap: var(--space-1-5); min-width: 0; }
+.report-module { white-space: normal; min-height: var(--layout-touch-target); text-align: left; }
+
+/* Tabla de tendencias con barras 2025 / 2026 (escala 0–100%) */
+.trend-table { width: 100%; border-collapse: collapse; }
+.trend-table th { text-align: left; font-weight: inherit; }
+.trend-table thead th { padding-bottom: var(--space-2); font-weight: var(--font-weight-semibold); }
+.trend-table th:not(:first-child), .trend-table td { text-align: right; white-space: nowrap; padding-left: var(--space-3); vertical-align: top; }
+.trend-table tbody th, .trend-table td { padding-block: var(--space-3); border-top: var(--border-width) solid var(--color-border-subtle); }
+.trend-table tbody th { width: 100%; }
+.trend-bars { display: flex; flex-direction: column; gap: var(--space-0-5); padding-top: var(--space-1-5); }
+.trend-bar { display: block; width: var(--value); height: var(--layout-progress-height); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--color-icon-brand); }
+.trend-key { display: inline-block; width: var(--space-3); height: var(--space-3); border-radius: var(--radius-sm); background: var(--color-icon-brand); }
+.trend-bar--prev, .trend-key--prev { background: var(--color-border-control); }
+
 /* --------------------------------------------------------------------------
    11. UTILIDADES PUNTUALES
    -------------------------------------------------------------------------- */

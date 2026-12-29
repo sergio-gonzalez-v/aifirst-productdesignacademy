@@ -21,6 +21,7 @@ Es un sitio estático, sin backend ni build, listo para publicarse en **GitHub P
 | Videoteca | `#/videoteca` | 24 tutoriales en español, filtrables por módulo |
 | Kit IA | `#/kit-ia` | 44 casos de uso en 6 fases con modal de detalle y diccionario de 16 conceptos |
 | Generador de Prompts | `#/generador` | 7 entregables de grado Staff/Lead, se actualiza en vivo y se copia con un clic |
+| Informe IA en Diseño 2026 | `#/ia-en-diseno-2026` | Datos 2025 → 2026, autonomía, roles, mercado y tesis. Se abre desde el banner al final de Inicio |
 | Autoevaluación | `#/autoevaluacion` | Rúbrica de 5 competencias (15 pts), diagnóstico y exportación de la bitácora a `.md` |
 
 **Funcionalidades:**
@@ -39,7 +40,7 @@ Es un sitio estático, sin backend ni build, listo para publicarse en **GitHub P
 
 ## Stack
 
-- **HTML5 semántico**: un solo `index.html` con las 6 vistas.
+- **HTML5 semántico**: un solo `index.html` con las 7 vistas.
 - **CSS moderno con tokens**: variables CSS mapeadas 1:1 con las colecciones de Figma (Primitivos, Semánticos Claro/Oscuro y Responsive Desktop/Mobile).
 - **JavaScript vanilla**: sin frameworks, bundlers ni dependencias. Usa un router por hash y delegación de eventos.
 - **Tipografías**: Inter y JetBrains Mono (Google Fonts). Es la única dependencia externa.
@@ -62,6 +63,7 @@ Es un sitio estático, sin backend ni build, listo para publicarse en **GitHub P
         ├── curriculum.js # 8 módulos, 28 lecciones y guías por módulo
         ├── videos.js     # 24 videos
         ├── kit-ia.js     # 44 casos de uso, detalles y diccionario
+        ├── informe-2026.js # Informe IA en Diseño 2026
         ├── rubric.js     # 5 competencias de la autoevaluación
         └── prompts.js    # 7 plantillas del Generador de Prompts
 ```

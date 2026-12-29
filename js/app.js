@@ -18,6 +18,7 @@
   var KIT_IA_TOOL_DETAILS = D.KIT_IA_TOOL_DETAILS || {};
   var KIT_IA_DICTIONARY = D.KIT_IA_DICTIONARY || [];
   var RUBRIC_COMPETENCIES = D.RUBRIC_COMPETENCIES || [];
+  var REPORT_2026 = D.REPORT_2026 || null;
 
   /* ------------------------------------------------------------------------
      1. ALMACENAMIENTO SEGURO (compatible con iframes y modo privado)
@@ -278,7 +279,7 @@
      6. ROUTER POR HASH
      #/inicio · #/programas · #/programas/M00 · #/leccion/m0-l1
      #/videoteca · #/videoteca/M03 · #/kit-ia · #/kit-ia/diccionario
-     #/generador · #/autoevaluacion
+     #/generador · #/autoevaluacion · #/ia-en-diseno-2026
      ------------------------------------------------------------------------ */
   var VIEW_BY_SLUG = {
     'inicio': 'home',
@@ -287,7 +288,8 @@
     'videoteca': 'videos',
     'kit-ia': 'kit-ia',
     'generador': 'prompt-studio',
-    'autoevaluacion': 'assessment'
+    'autoevaluacion': 'assessment',
+    'ia-en-diseno-2026': 'report'
   };
   var lastRouteKey = '';
 
@@ -371,6 +373,8 @@
       buildCustomPrompt();
     } else if (viewName === 'assessment') {
       renderRubric();
+    } else if (viewName === 'report') {
+      renderReport();
     }
 
     closeDrawer(false);
@@ -444,7 +448,8 @@
       videos: 'Videoteca',
       'kit-ia': 'Kit IA',
       'prompt-studio': 'Generador de Prompts',
-      assessment: 'Autoevaluación'
+      assessment: 'Autoevaluación',
+      report: 'IA en Diseño 2026'
     }[state.currentView];
     if (state.currentView === 'curriculum') {
       if (state.curriculumMode === 'lesson') {
@@ -665,6 +670,65 @@
           (isOpen ? homeModuleBodyHtml(mod) : '') +
         '</article>';
     }).join('');
+  }
+
+  /* ------------------------------------------------------------------------
+     INFORME · IA EN DISEÑO 2026 (contenido estático: se pinta una sola vez)
+     ------------------------------------------------------------------------ */
+  function richText(str) {
+    return escapeHtml(str).replace(/\*\*(.+?)\*\*/g, '<strong class="c-primary">$1</strong>');
+  }
+
+  function trendRowHtml(t) {
+    var diff = t.now - t.prev;
+    var bar = function (value, mod) {
+      return '<span class="trend-bar ' + mod + '" style="--value:' + value + '%"></span>';
+    };
+    return '<tr>' +
+      '<th scope="row"><span class="t-body">' + richText(t.label) + '</span>' +
+        '<span class="trend-bars" aria-hidden="true">' + bar(t.prev, 'trend-bar--prev') + bar(t.now, '') + '</span></th>' +
+      '<td class="t-mono-meta c-secondary">' + (t.approx ? '≈' : '') + t.prev + '%</td>' +
+      '<td class="t-mono-label">' + t.now + '%</td>' +
+      '<td class="t-mono-meta c-secondary">' + (diff > 0 ? '+' : '−') + Math.abs(diff) + ' pts</td>' +
+    '</tr>';
+  }
+
+  function reportSectionHtml(sec, intro, note) {
+    var links = sec.modules.map(findModule).filter(Boolean).map(function (m) {
+      return '<a class="btn btn--outline btn--sm report-module" href="#/programas/' + m.id + '">' + escapeHtml(m.id + ' · ' + m.title) + '</a>';
+    }).join('');
+    return '<div class="stack stack--sm">' +
+        (intro ? '<h3 class="t-h4">' + escapeHtml(intro) + '</h3>' : '') +
+        '<ul class="report-stats">' + sec.stats.map(function (s) {
+          return '<li class="stat"><span class="t-score-sm">' + escapeHtml(s.value) + '</span><span class="t-body-sm c-secondary">' + escapeHtml(s.label) + '</span></li>';
+        }).join('') + '</ul>' +
+        (note ? '<p class="t-body-sm c-secondary measure">' + escapeHtml(note) + '</p>' : '') +
+      '</div>' +
+      '<ul class="bullet-list t-body c-secondary measure">' + sec.points.map(function (p) { return '<li>' + richText(p) + '</li>'; }).join('') + '</ul>' +
+      '<div class="callout callout--brand stack stack--sm"><h3 class="t-h4">En la práctica</h3>' +
+        sec.practice.map(function (p) { return '<p class="t-body measure">' + richText(p) + '</p>'; }).join('') + '</div>' +
+      '<div class="cluster"><span class="t-label-sm c-secondary">Profundiza en:</span>' + links + '</div>';
+  }
+
+  var reportRendered = false;
+  function renderReport() {
+    if (reportRendered || !REPORT_2026) return;
+    var R = REPORT_2026;
+    byId('report-trends').innerHTML = R.trends.map(trendRowHtml).join('');
+    byId('report-autonomy').innerHTML = R.autonomy.map(function (a) {
+      return '<li class="autonomy__step"><span class="t-score-sm">' + a.value + '%</span>' +
+        '<span class="trend-bars" aria-hidden="true"><span class="trend-bar" style="--value:' + a.value + '%"></span></span>' +
+        '<span class="t-label">' + escapeHtml(a.title) + '</span><span class="t-body-sm c-secondary">' + escapeHtml(a.desc) + '</span></li>';
+    }).join('');
+    byId('report-orchestrate').innerHTML = reportSectionHtml(R.sections.orchestrate, 'Entre quienes orquestan',
+      'Con 125 respuestas, quienes se quedaron en el chat (7%) son unas 9 personas y quienes orquestan (21%), unas 26. Toma la comparación como una señal, no como una prueba de causa y efecto.');
+    byId('report-builders').innerHTML = reportSectionHtml(R.sections.builders, 'Qué entrega cada diseñador');
+    byId('report-market').innerHTML = reportSectionHtml(R.sections.market);
+    byId('report-pillars').innerHTML = R.pillars.map(function (p, i) {
+      return '<li class="outcome"><span class="num num--lg" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<div class="stack stack--xs"><h3 class="t-h4">' + escapeHtml(p.title) + '</h3><p class="t-body c-secondary measure">' + escapeHtml(p.desc) + '</p></div></li>';
+    }).join('');
+    reportRendered = true;
   }
 
   /* ------------------------------------------------------------------------
